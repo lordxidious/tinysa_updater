@@ -72,7 +72,7 @@ def fits(page):
       for (const e of document.querySelectorAll('header *, .bar *, .foot *, button, .ovl.show .box *')) {
         const r = e.getBoundingClientRect();
         if (!r.width || getComputedStyle(e).display === 'none') continue;
-        if (e.closest('.lictext tbody, .lictext > *:not(.lt), .liclist tbody')) continue;
+        if (e.closest('.liclist, .lictext') && !e.matches('.liclist, .lictext')) continue;   // scrolls in its box
         if (r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push('outside: ' + (e.id || e.textContent.trim()));
         if (e.tagName === 'BUTTON' && r.height > 32) out.push('wrapped: ' + e.textContent.trim());
       }
@@ -382,6 +382,8 @@ def test_licenses_window_and_project_link(browser, world, tmp_path):
     c, page = open_page(browser, world, tmp_path)
     opened = []
     c.open_project = lambda: opened.append(1)
+    from tinysa_updater import licenses
+    c.licenses = lambda: licenses.view("win32")                     # every row the Windows app lists
     until(page, c, lambda: page.text_content("#ver").startswith("TINYSA UPDATER 1.0"))
     page.click("#ver")
     page.wait_for_timeout(300)

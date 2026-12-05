@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.5 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.7 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.5. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.7. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -91,6 +91,8 @@ story = [
     P("<b>SD Card.</b> Lists the files on the tinySA's SD card and copies the ones you tick to a folder on the "
       "PC. An older copy is never overwritten: a second copy gets _1, _2 and so on. DELETE removes "
       "ticked files from the card after you confirm."),
+    P("<b>First-Use Setup.</b> SET CLOCK, CALIBRATE TOUCH and PRESETS get a new tinySA ready, and FACTORY RESET "
+      "puts it back to how it shipped."),
 
     Paragraph("2. Install Or Rebuild", h2),
     steps([
@@ -131,6 +133,22 @@ story = [
                          "STORE > FACTORY DEFAULTS). Factory calibration and firmware are never touched."])]),
     shot("12_reset_box.png", "The reset box. Nothing happens until RESET is pressed."),
 
+    KeepTogether([Paragraph("Set The Clock", h2),
+                  steps(["Press <b>SET CLOCK</b>. The tinySA's clock is set to the PC's time.",
+                         "The window shows the time the tinySA reports back."])]),
+    KeepTogether([Paragraph("Calibrate The Touch Screen", h2),
+                  steps(["Press <b>CALIBRATE TOUCH</b>.",
+                         "On the tinySA, tap the upper left corner, then the lower right corner.",
+                         "The window says <b>TOUCH CALIBRATION SAVED ON THE TINYSA</b>."])]),
+    KeepTogether([Paragraph("Presets", h2),
+                  steps(["Press <b>PRESETS</b>.",
+                         "Fill in START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4. "
+                         "Frequencies take Hz, kHz, MHz or GHz. RBW is AUTO or 0.2 to 850 kHz. ATTEN is AUTO or 0 to 31 dB.",
+                         "Press <b>WRITE</b>. SAVE FILE and LOAD FILE keep a set on the PC.",
+                         "If the window says <b>STOP LIMITED TO 900 MHZ</b>, turn on Ultra mode on the tinySA, "
+                         "then write again."])]),
+    shot("15_presets_box.png", "The presets box. Nothing is sent until WRITE is pressed."),
+
     Paragraph("4. One-Time Update (Firmware Older Than v1.4-252)", h2),
     steps([
         "Press <b>UPDATE FIRMWARE</b>, then <b>START</b>. The app downloads the firmware and checks it. The update "
@@ -165,8 +183,8 @@ story = [
     P("<b>Your Dell (Windows):</b> setup, lint, the unit and e2e tests (the page in Edge), the build, the "
       "install and shortcut, connecting to your ZS407 and listing its SD card, and the one-time update of your "
       "ZS407 from v1.4-200 to v1.4-345, confirmed by the app after the restart."),
-    P("<b>Linux workspace only so far:</b> the SD card update, copying, deleting and reset, against a "
-      "simulated tinySA. Each runs on your ZS407 the first time you use it.")]),
+    P("<b>Linux workspace only so far:</b> the SD card update, copying, deleting, reset, SET CLOCK, CALIBRATE "
+      "TOUCH and PRESETS, against a simulated tinySA. Each runs on your ZS407 the first time you use it.")]),
 ]
 
 doc = SimpleDocTemplate(str(OUT), pagesize=letter, leftMargin=0.9 * inch, rightMargin=0.9 * inch,
