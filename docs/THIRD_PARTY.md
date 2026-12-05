@@ -69,7 +69,7 @@ pythonnet, clr_loader, cffi, pycparser and the WebView2 SDK on Windows.
 
 ## App icon
 
-`tools/icon.ico` (30736 bytes, SHA-256 `e1f4390463272024b0ab1a232b53205c34cc22a26bffb647a13ab682de401d34`) is drawn for this app from `docs/assets/icon.svg`.
+`tools/icon.ico` (30736 bytes, SHA-256 `e1f4390463272024b0ab1a232b53205c34cc22a26bffb647a13ab682de401d34`) is drawn for this app from `tools/icon.svg`. The icon on the README and guide pages is `docs/assets/icon.svg`.
 
 ## README graphics
 
