@@ -74,7 +74,7 @@ pythonnet, clr_loader, cffi, pycparser and the WebView2 SDK on Windows.
 ## README graphics
 
 The pictures in `docs/assets` (the README panels, buttons and guide pages) are drawn by `tools/readme_art/build.py` and
-`tools/readme_art/guides.py`, with their text drawn as outlines of the [Inter](https://github.com/rsms/inter) typeface
+`tools/readme_art/guides.py`, and the release-notes panels in `docs/assets/release` by `tools/readme_art/release.py`, with their text drawn as outlines of the [Inter](https://github.com/rsms/inter) typeface
 by Rasmus Andersson. Latin subsets of the Inter files it uses are committed in `tools/readme_art/fonts`, with their
 license in `OFL.txt` (SIL Open Font License 1.1). Code in the guides is drawn with a Latin subset of
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), committed beside them with its license in
