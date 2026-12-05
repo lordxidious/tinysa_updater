@@ -1,49 +1,45 @@
 {
- "version": "1.0.7",
+ "version": "1.0.8",
  "hero": {
-  "eyebrow": "Release 1.0.7",
-  "headline": ["First-use setup,", "from Windows."],
-  "sub": "The first public release. Set the clock, calibrate the touch screen and write presets on the tinySA, alongside the firmware updater.",
-  "shot": "docs/shots/app.png",
-  "shot_title": "tinySA Updater 1.0.7"
+  "eyebrow": "Release 1.0.8",
+  "headline": ["Ultra mode,", "one button."],
+  "sub": "Turn on Ultra mode from the PC. The limits from the tinySA documentation come first, and nothing changes until they are accepted.",
+  "shot": "docs/shots/ultra.png",
+  "shot_title": "tinySA Updater 1.0.8"
  },
  "new": {
-  "eyebrow": "New in 1.0.7",
+  "eyebrow": "New in 1.0.8",
   "title": "What this version adds",
   "cols": 3,
   "items": [
-   {"icon": "gear", "title": "Set Clock", "text": "Sets the tinySA's clock to the PC's time, then shows the time the tinySA reports back."},
-   {"icon": "eye", "title": "Calibrate Touch", "text": "Starts the touch screen calibration on the tinySA. Tap two corners and the app saves it."},
-   {"icon": "spectrum", "title": "Presets", "text": "Writes the startup preset and presets 1 to 4, reads each one back, and says when Ultra mode is needed. Save File and Load File keep a set on the PC."},
-   {"icon": "key", "title": "Licenses", "text": "Every part inside the app, with its version and full license text."},
-   {"icon": "app", "title": "App Icon", "text": "A new icon for the program, its taskbar button and the desktop shortcut."}
+   {"icon": "spectrum", "title": "Ultra Mode", "text": "One button turns on Ultra mode and lifts the top frequency, with no unlock code to type on the tinySA."},
+   {"icon": "warning", "title": "Limits First", "text": "Calibration only up to 6 GHz, spurs and mirrors, slower scans and LO leakage, as the tinySA documentation gives them. TURN ON stays off until they are accepted."},
+   {"icon": "check", "title": "Saved On The tinySA", "text": "Ultra mode is saved, so it stays on after the tinySA restarts. A firmware update can turn it off; press ULTRA MODE again after one."}
   ]
  },
  "changed": {
   "eyebrow": "Changed",
-  "title": "A cleaner window",
+  "title": "Setup in one group",
   "cols": 2,
   "items": [
-   {"icon": "app", "title": "Grouped Panel", "text": "Dividers set apart the firmware buttons, first-use setup and factory reset."},
-   {"icon": "check", "title": "Even Buttons", "text": "Buttons in each group share one width. The SD card buttons are now COPY, COPY ALL, DELETE and REFRESH."},
-   {"icon": "warning", "title": "Factory Reset", "text": "RESET TO FACTORY DEFAULTS is now FACTORY RESET, with the project link and LICENSES under it."},
-   {"icon": "desktop", "title": "Fixed Window", "text": "The window has one fixed size and cannot be resized or maximized."}
+   {"icon": "app", "title": "Setup Group", "text": "ULTRA MODE joins SET CLOCK, CALIBRATE TOUCH and PRESETS, at the same width."},
+   {"icon": "gear", "title": "Presets Above 900 MHz", "text": "When a preset's STOP is limited to 900 MHz, press ULTRA MODE and write again."}
   ]
  },
  "tested": {
   "eyebrow": "Quality",
   "title": "Tested",
   "items": [
-   ["ZS407", "Real tinySA", "Every feature, on a tinySA Ultra+ ZS407"],
-   ["11", "Windows", "Built, installed and run on Windows 11"],
-   ["47", "Automated tests", "Unit and end-to-end tests, plus a lint check"]
+   ["50", "Automated tests", "Unit and end-to-end tests, plus a lint check"],
+   ["SIM", "Simulated tinySA", "ULTRA MODE checked against a simulated tinySA"],
+   ["ZS407", "Real tinySA", "Every 1.0.7 feature, on a tinySA Ultra+ ZS407 with Windows 11"]
   ]
  },
  "install": {
   "eyebrow": "Install",
   "title": "Up and running in three steps",
   "items": [
-   ["Download", "tinySA Updater 1.0.7.exe below. One file, no installer."],
+   ["Download", "tinySA Updater 1.0.8.exe below. One file, no installer."],
    ["Plug in", "Turn the tinySA on and connect it with a USB-C data cable."],
    ["Open", "The app finds the tinySA by itself."]
   ],
