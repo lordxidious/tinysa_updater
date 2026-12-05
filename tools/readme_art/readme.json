@@ -172,10 +172,10 @@
    [
     "1",
     "tinySA tested for real",
-    "A ZS407 on Windows 11, with every feature"
+    "A ZS407 on Windows 11, with every feature but ULTRA MODE"
    ],
    [
-    "47",
+    "50",
     "Automated tests",
     "Unit and end-to-end tests, plus a lint check"
    ]
@@ -987,7 +987,7 @@
      {
       "icon": "test",
       "name": "50 TESTS",
-      "text": "29 unit and 18 end-to-end tests against a simulated tinySA."
+      "text": "31 unit and 19 end-to-end tests against a simulated tinySA."
      },
      {
       "icon": "app",
@@ -1029,6 +1029,11 @@
        "Update, SD card, reset, clock, touch, presets",
        "ZS407, Windows 11",
        "Proven"
+      ],
+      [
+       "ULTRA MODE",
+       "Simulated tinySA",
+       "Not on real hardware yet"
       ],
       [
        "Ultra ZS405, Ultra+ ZS406",
