@@ -458,6 +458,16 @@
     ],
     [
      1,
+     "presets.py",
+     "Checks the presets and the commands that write them"
+    ],
+    [
+     1,
+     "licenses.py",
+     "The parts list for the LICENSES window"
+    ],
+    [
+     1,
      "bundled/",
      "dfu-util, Zadig and their licenses"
     ],
@@ -493,5 +503,713 @@
     ]
    ]
   }
+ },
+ "install_tour": {
+  "sections": [
+   {
+    "title": "Download",
+    "lead": "From [GitHub Releases](https://github.com/lordxidious/tinysa_updater/releases).",
+    "files": [
+     {
+      "icon": "desktop",
+      "system": "WINDOWS",
+      "file": "tinySA Updater 1.0.7.exe",
+      "note": "One file. Windows 10 or 11, 64-bit."
+     }
+    ]
+   },
+   {
+    "title": "Supported tinySA",
+    "lead": "Each model is known by the hardware version it reports.",
+    "radios": true,
+    "as_table": true
+   },
+   {
+    "title": "What It Needs",
+    "cards": [
+     {
+      "icon": "desktop",
+      "name": "WINDOWS",
+      "text": "Windows 10 or 11, 64-bit."
+     },
+     {
+      "icon": "app",
+      "name": "WEBVIEW2",
+      "text": "The Microsoft Edge WebView2 Runtime. Windows 11 already has it."
+     },
+     {
+      "icon": "usb",
+      "name": "USB-C CABLE",
+      "text": "A data cable, not a charge-only one."
+     },
+     {
+      "icon": "cloud",
+      "name": "INTERNET",
+      "text": "Only to download a firmware update."
+     }
+    ]
+   },
+   {
+    "title": "First Run",
+    "steps": [
+     [
+      "PLUG IN",
+      "Turn the tinySA on and plug it in."
+     ],
+     [
+      "OPEN",
+      "Open tinySA Updater. It finds the tinySA by itself."
+     ],
+     [
+      "UPDATE",
+      "Press UPDATE FIRMWARE when a newer firmware is out."
+     ]
+    ]
+   },
+   {
+    "title": "Older Firmware",
+    "lead": "Firmware older than v1.4-252 is brought up to date once over USB DFU.",
+    "cards": [
+     {
+      "icon": "package",
+      "name": "BUILT IN",
+      "text": "dfu-util and Zadig are inside the app. Nothing else to install."
+     },
+     {
+      "icon": "bolt",
+      "name": "UPDATE MODE",
+      "text": "Turn the tinySA off, hold the jog wheel in and turn it on."
+     },
+     {
+      "icon": "download",
+      "name": "AFTER THAT",
+      "text": "Every update goes through the SD card."
+     }
+    ]
+   }
+  ]
+ },
+ "tour": {
+  "sections": [
+   {
+    "title": "The Window",
+    "lead": "Firmware, first-use setup and the SD card in one window.",
+    "shot": "shots/app.png",
+    "crisp": true,
+    "points": [
+     {
+      "name": "UPDATE FIRMWARE",
+      "text": "Downloads, checks and installs the newest firmware. Settings and calibration are kept.",
+      "box": [
+       0.0633,
+       0.3763,
+       0.1967,
+       0.4248
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "CHECK AGAIN",
+      "text": "Looks for a newer firmware.",
+      "box": [
+       0.0633,
+       0.4339,
+       0.1967,
+       0.4824
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "RECONNECT",
+      "text": "Connects to the tinySA again.",
+      "box": [
+       0.0633,
+       0.4915,
+       0.1967,
+       0.54
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "SET CLOCK",
+      "text": "Sets the tinySA clock to the PC time.",
+      "box": [
+       0.0633,
+       0.5779,
+       0.1967,
+       0.6263
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "CALIBRATE TOUCH",
+      "text": "Tap two corners on the tinySA. The app saves it.",
+      "box": [
+       0.0633,
+       0.6354,
+       0.1967,
+       0.6839
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "PRESETS",
+      "text": "Writes the startup preset and presets 1 to 4.",
+      "box": [
+       0.0633,
+       0.693,
+       0.1967,
+       0.7415
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "FACTORY RESET",
+      "text": "Back to how the tinySA shipped. Calibration is never touched.",
+      "box": [
+       0.0633,
+       0.7794,
+       0.1967,
+       0.8279
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "LINK AND LICENSES",
+      "text": "This project on GitHub, and every part with its license.",
+      "box": [
+       0.0308,
+       0.9197,
+       0.2292,
+       0.9439
+      ],
+      "badge": "above"
+     },
+     {
+      "name": "SD CARD",
+      "text": "COPY, COPY ALL, DELETE and REFRESH the files on the card.",
+      "box": [
+       0.6292,
+       0.0561,
+       0.9692,
+       0.1045
+      ],
+      "badge": "below"
+     },
+     {
+      "name": "SAVE TO",
+      "text": "CHANGE FOLDER picks where copies go. OPEN FOLDER shows them.",
+      "box": [
+       0.7292,
+       0.8265,
+       0.9692,
+       0.875
+      ],
+      "badge": "above"
+     }
+    ]
+   },
+   {
+    "title": "Presets",
+    "lead": "Five presets, written in one go.",
+    "shot": "shots/presets.png",
+    "crisp": true,
+    "points": [
+     {
+      "name": "THE PRESETS",
+      "text": "START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4.",
+      "box": [
+       0.1958,
+       0.3455,
+       0.8042,
+       0.6394
+      ],
+      "badge": "in-tr"
+     },
+     {
+      "name": "FILES",
+      "text": "SAVE FILE and LOAD FILE keep a set on the PC.",
+      "box": [
+       0.1958,
+       0.7152,
+       0.4358,
+       0.7636
+      ],
+      "badge": "below"
+     },
+     {
+      "name": "WRITE",
+      "text": "Writes each preset and reads it back. Nothing is sent before.",
+      "box": [
+       0.6875,
+       0.7152,
+       0.8042,
+       0.7636
+      ],
+      "badge": "below"
+     }
+    ]
+   },
+   {
+    "title": "Licenses",
+    "lead": "Every part inside the app.",
+    "shot": "shots/licenses.png",
+    "crisp": true,
+    "points": [
+     {
+      "name": "PARTS",
+      "text": "Each part with its version and license.",
+      "box": [
+       0.1542,
+       0.2106,
+       0.4542,
+       0.8561
+      ],
+      "badge": "in-bl"
+     },
+     {
+      "name": "LICENSE TEXT",
+      "text": "The full text of the part picked.",
+      "box": [
+       0.4642,
+       0.2106,
+       0.8458,
+       0.8561
+      ],
+      "badge": "in-tr"
+     }
+    ]
+   },
+   {
+    "title": "One-Time Update",
+    "lead": "For firmware older than v1.4-252.",
+    "shot": "shots/onetime.png",
+    "crisp": true,
+    "points": [],
+    "cards": [
+     {
+      "icon": "download",
+      "name": "DOWNLOAD",
+      "text": "The firmware and the update tools are checked first."
+     },
+     {
+      "icon": "bolt",
+      "name": "UPDATE MODE",
+      "text": "Jog wheel held in at power on. The screen stays black."
+     },
+     {
+      "icon": "usb",
+      "name": "DRIVER",
+      "text": "Zadig installs the USB driver the first time only."
+     }
+    ]
+   }
+  ]
+ },
+ "builder": {
+  "title": "The builder",
+  "lead": "One menu builds, tests and sets up tinySA Updater.",
+  "shot": "shots/builder.png",
+  "parts": [
+   {
+    "name": "BUILD",
+    "band": [
+     0.296,
+     0.382
+    ],
+    "lines": [
+     "[1] builds the Windows app."
+    ]
+   },
+   {
+    "name": "TEST",
+    "band": [
+     0.413,
+     0.538
+    ],
+    "lines": [
+     "[2] runs the app from source.",
+     "[3] runs lint, unit and e2e tests."
+    ]
+   },
+   {
+    "name": "TOOLS",
+    "band": [
+     0.569,
+     0.733
+    ],
+    "lines": [
+     "[4] checks and installs what the build needs.",
+     "[5] opens the output folder. [6] cleans old builds."
+    ]
+   },
+   {
+    "name": "EXIT",
+    "band": [
+     0.764,
+     0.811
+    ],
+    "lines": [
+     "[0] closes the builder."
+    ]
+   }
+  ],
+  "open_title": "Open it",
+  "open": [
+   [
+    "FIRST TIME",
+    "Double-click",
+    "setup.bat"
+   ],
+   [
+    "THE MENU",
+    "Double-click",
+    "build.bat"
+   ]
+  ],
+  "notes_title": "What it needs",
+  "notes": [
+   {
+    "system": "WINDOWS",
+    "needs": [
+     "Windows 10 or 11, 64-bit",
+     "Python 3.15",
+     "- setup.bat installs it with winget if it is missing",
+     "The Microsoft Edge WebView2 Runtime"
+    ],
+    "notes": [
+     "Every package is pinned in constraints.txt.",
+     "Each step writes a log in dist."
+    ],
+    "result": "tinySA Updater 1.0.7.exe"
+   }
+  ]
+ },
+ "ref_tour": {
+  "sections": [
+   {
+    "title": "Where Files Go",
+    "table": {
+     "cols": [
+      "WHAT",
+      "WHERE"
+     ],
+     "widths": [
+      0.36,
+      0.64
+     ],
+     "rows": [
+      [
+       "Copied SD card files",
+       "Documents\\tinySA, or the folder picked with CHANGE FOLDER"
+      ],
+      [
+       "Firmware and update tools",
+       "%LOCALAPPDATA%\\tinySA Updater\\cache"
+      ],
+      [
+       "Presets last written",
+       "%LOCALAPPDATA%\\tinySA Updater\\presets.json"
+      ],
+      [
+       "The installed app",
+       "%LOCALAPPDATA%\\Programs\\tinySA Updater"
+      ],
+      [
+       "Builds and logs",
+       "dist in this repository"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "tinySA Commands",
+    "lead": "Only the tinySA's own USB serial commands. Never clearconfig, which erases calibration.",
+    "table": {
+     "cols": [
+      "COMMAND",
+      "WHAT IT DOES HERE"
+     ],
+     "widths": [
+      0.3,
+      0.7
+     ],
+     "rows": [
+      [
+       "version, vbat",
+       "Model, firmware and battery"
+      ],
+      [
+       "sd_list, sd_read, sd_delete",
+       "The SD card files"
+      ],
+      [
+       "usbdisk, fwupdate",
+       "The update through the SD card"
+      ],
+      [
+       "recall, save",
+       "Factory reset and presets"
+      ],
+      [
+       "time",
+       "SET CLOCK"
+      ],
+      [
+       "touchcal, saveconfig",
+       "CALIBRATE TOUCH"
+      ],
+      [
+       "sweep, rbw, attenuate, lna",
+       "PRESETS"
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "testing_tour": {
+  "sections": [
+   {
+    "title": "At a Glance",
+    "cards": [
+     {
+      "icon": "test",
+      "name": "47 TESTS",
+      "text": "29 unit and 18 end-to-end tests against a simulated tinySA."
+     },
+     {
+      "icon": "app",
+      "name": "THE PAGE",
+      "text": "Driven in Edge on Windows and Chrome on Linux. Nothing may be cut off."
+     },
+     {
+      "icon": "check",
+      "name": "LINT",
+      "text": "Ruff checks the code before the tests run."
+     }
+    ]
+   },
+   {
+    "title": "On Real Hardware",
+    "table": {
+     "cols": [
+      "WHAT",
+      "WHERE",
+      "STATUS"
+     ],
+     "widths": [
+      0.4,
+      0.3,
+      0.3
+     ],
+     "rows": [
+      [
+       "One-time update, v1.4-200 to v1.4-345",
+       "ZS407, Windows 11",
+       "Proven"
+      ],
+      [
+       "Build, install and tests",
+       "Windows 11",
+       "Proven"
+      ],
+      [
+       "Update through the SD card",
+       "ZS407",
+       "Not yet"
+      ],
+      [
+       "Copy, delete, factory reset",
+       "ZS407",
+       "Not yet"
+      ],
+      [
+       "SET CLOCK, CALIBRATE TOUCH, PRESETS",
+       "ZS407",
+       "Not yet"
+      ],
+      [
+       "Ultra ZS405, Ultra+ ZS406",
+       "None",
+       "Not tested"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Run Them",
+    "steps": [
+     [
+      "BUILDER",
+      "Open build.bat and pick [3] RUN TESTS."
+     ],
+     [
+      "OR",
+      "Run py -3.15 -m pytest -q in this folder."
+     ]
+    ]
+   }
+  ]
+ },
+ "troubleshooting_tour": {
+  "sections": [
+   {
+    "title": "Messages From the tinySA",
+    "table": {
+     "cols": [
+      "MESSAGE",
+      "WHAT TO DO"
+     ],
+     "widths": [
+      0.5,
+      0.5
+     ],
+     "rows": [
+      [
+       "A keypad is open on the tinySA screen",
+       "Close the keypad, then try again."
+      ],
+      [
+       "The tinySA is in USB DISK mode",
+       "Touch its screen, then try again."
+      ],
+      [
+       "The tinySA is installing firmware",
+       "Wait until it restarts."
+      ],
+      [
+       "The tinySA did not finish the command in time",
+       "Try again."
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Messages During an Update",
+    "table": {
+     "cols": [
+      "MESSAGE",
+      "WHAT TO DO"
+     ],
+     "widths": [
+      0.5,
+      0.5
+     ],
+     "rows": [
+      [
+       "The SD card did not show up as a drive",
+       "Check a card is in the tinySA, then try again."
+      ],
+      [
+       "The file on the SD card does not match the download",
+       "The card may be failing. Try another card."
+      ],
+      [
+       "The tinySA did not leave USB DISK mode",
+       "Touch its screen, then try again."
+      ],
+      [
+       "The tinySA did not come back after the update",
+       "Unplug it, turn it off and on, then press RECONNECT."
+      ],
+      [
+       "Timed out. Nothing was installed.",
+       "Press UPDATE FIRMWARE to try again."
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Messages During Setup",
+    "table": {
+     "cols": [
+      "MESSAGE",
+      "WHAT TO DO"
+     ],
+     "widths": [
+      0.5,
+      0.5
+     ],
+     "rows": [
+      [
+       "PRESET 4 STOP LIMITED TO 900 MHZ",
+       "Turn on Ultra mode on the tinySA, then write again."
+      ],
+      [
+       "The touch calibration did not finish",
+       "Press CALIBRATE TOUCH and tap both corners."
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "ack_tour": {
+  "sections": [
+   {
+    "title": "Projects",
+    "lead": "tinySA Updater is built on these.",
+    "table": {
+     "cols": [
+      "PROJECT",
+      "BY",
+      "FOR"
+     ],
+     "widths": [
+      0.32,
+      0.38,
+      0.3
+     ],
+     "rows": [
+      [
+       "**tinySA firmware**",
+       "Erik Kaashoek",
+       "The firmware and its commands"
+      ],
+      [
+       "**dfu-util**",
+       "Weston Schmidt, Harald Welte, Stefan Schmidt, Tormod Volden",
+       "The one-time update"
+      ],
+      [
+       "**libusb**",
+       "The libusb project",
+       "USB for dfu-util"
+      ],
+      [
+       "**Zadig**, **libwdi**",
+       "Pete Batard",
+       "The DFU driver"
+      ],
+      [
+       "**Python**",
+       "Python Software Foundation",
+       "The program"
+      ],
+      [
+       "**pywebview**",
+       "Roman Sirokov",
+       "The window"
+      ],
+      [
+       "**pySerial**",
+       "Chris Liechti",
+       "USB serial"
+      ],
+      [
+       "**PyInstaller**",
+       "PyInstaller Development Team",
+       "The Windows app"
+      ],
+      [
+       "**pytest**, **Playwright**, **Ruff**",
+       "pytest-dev, Microsoft, Astral",
+       "The tests and lint"
+      ]
+     ]
+    }
+   }
+  ]
  }
 }
