@@ -1,6 +1,6 @@
 # Third-party components
 
-tinySA Updater bundles the files below. Each is listed with its size, its SHA-256, its upstream project and its license. tinySA Updater itself is GPL-3.0-or-later, and every bundled component's license is compatible with that. Their license texts are in `tinysa_updater/bundled/licenses/` and are installed next to the app.
+tinySA Updater bundles the files below. Each is listed with its size, its SHA-256, its upstream project and its license. tinySA Updater itself is GPL-3.0-or-later, and every bundled component's license is compatible with that. Their license texts are in `tinysa_updater/bundled/licenses/` and are installed next to the app. The app's LICENSES window, from the link in its top bar, lists every part with its version, license and full text, from `tinysa_updater/ui/licenses/`.
 
 ## Bundled programs
 

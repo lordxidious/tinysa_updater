@@ -72,6 +72,7 @@ def fits(page):
       for (const e of document.querySelectorAll('header *, .bar *, .foot *, button, .ovl.show .box *')) {
         const r = e.getBoundingClientRect();
         if (!r.width || getComputedStyle(e).display === 'none') continue;
+        if (e.closest('.lictext tbody, .lictext > *:not(.lt), .liclist tbody')) continue;
         if (r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push('outside: ' + (e.id || e.textContent.trim()));
         if (e.tagName === 'BUTTON' && r.height > 32) out.push('wrapped: ' + e.textContent.trim());
       }
@@ -111,8 +112,9 @@ def test_connect_copy_update(browser, world, tmp_path):
     bar = page.eval_on_selector_all(".cmd button", widths)
     assert len(bar) == 4 and len(set(bar)) == 1, bar
     side = page.eval_on_selector_all(".side .acts button", widths)
-    assert len(side) == 4 and len(set(side)) == 1, side
-    for sel in ("#bCopySel", "#bCopyAll", "#bDelete", "#bRefresh", "#bUpdate", "#bCheck", "#bConnect", "#bReset",
+    assert len(side) == 7 and len(set(side)) == 1, side
+    for sel in ("#bCopySel", "#bCopyAll", "#bDelete", "#bRefresh", "#bUpdate", "#bCheck", "#bConnect", "#bClock", "#bTouch",
+                "#bPresets", "#bReset",
                 "#bFolder", "#bOpen"):
         assert page.eval_on_selector(sel, "e => e.scrollWidth <= e.clientWidth"), sel
     shot(page, "1_connected")
@@ -316,4 +318,88 @@ def test_light_mode_and_many_files(browser, world, tmp_path):
     long_cell = page.locator("#rows td.name", has_text="L" * 28)
     assert long_cell.evaluate("e => e.scrollWidth <= e.clientWidth")    # the longest name is not cut off
     shot(page, "9_light_many_files")
+    c.stop()
+
+
+def test_set_clock_and_calibrate_touch(browser, world, tmp_path):
+    from datetime import datetime
+    c, page = open_page(browser, world, tmp_path)
+    c.now = lambda: datetime(2026, 12, 5, 9, 7, 42)
+    for b in ("#bClock", "#bTouch", "#bPresets"):                 # nothing to set before the tinySA is connected
+        assert page.locator(b).is_disabled()
+    c.connect("COM7")
+    until(page, c, lambda: page.locator("#rows tr").count() == 4)
+    page.click("#bClock")
+    until(page, c, lambda: "CLOCK IS SET TO 2026/12/05 09:07:42" in page.text_content("#status"))
+    assert world.sim.clock == (26, 12, 5, 9, 7, 42)
+    page.click("#bTouch")
+    until(page, c, lambda: "TOUCH CALIBRATION SAVED" in page.text_content("#status"))
+    assert world.sim.touch_done and world.sim.config_saved == 1
+    fits(page)
+    shot(page, "14_clock_touch")
+    c.stop()
+
+
+def test_presets_box_write_and_checks(browser, world, tmp_path):
+    c, page = open_page(browser, world, tmp_path)
+    c.presets_file = tmp_path / "presets.json"
+    c.connect("COM7")
+    until(page, c, lambda: page.locator("#rows tr").count() == 4)
+    page.click("#bPresets")
+    page.wait_for_selector("#presetbox.show")
+    assert page.locator("#pRows tr").count() == 5
+    assert page.locator("#pRows tr").nth(4).locator("input").nth(0).input_value() == "2400 MHz"
+    fits(page)
+    shot(page, "15_presets_box")
+    stop2 = page.locator("#pRows tr").nth(2).locator("input").nth(1)
+    stop2.fill("100 MHz")                                         # below its start: refused, nothing sent
+    page.click("#pYes")
+    until(page, c, lambda: "PRESET 2: STOP MUST BE ABOVE START" in page.text_content("#pMsg"))
+    assert page.locator("#presetbox.show").count() == 1
+    assert "save 2" not in world.sim.log
+    stop2.fill("174 MHz")
+    page.locator("#pRows tr").nth(1).locator("input").nth(2).fill("3 kHz")
+    page.click("#pYes")
+    until(page, c, lambda: "PRESETS WRITTEN: STARTUP, 1, 2, 3 AND 4" in page.text_content("#status"))
+    assert page.locator("#presetbox.show").count() == 0
+    assert world.sim.saved[1]["rbw"] == "3" and world.sim.saved[4]["lna"] == "on"
+    assert world.sim.saved[0]["start"] == 100_000 and world.sim.saved[3]["stop"] == 470_000_000
+    assert world.sim.log[-1] == "recall 0"                         # back on the startup preset
+    page.click("#bPresets")                                         # the set written comes back next time
+    page.wait_for_selector("#presetbox.show")
+    assert page.locator("#pRows tr").nth(1).locator("input").nth(2).input_value() == "3 kHz"
+    page.click("#pNo")
+    world.sim.max_hz = 900_000_000                                  # Ultra mode off on the tinySA
+    page.click("#bPresets")
+    page.click("#pYes")
+    until(page, c, lambda: page.text_content("#status") == "PRESET 4 STOP LIMITED TO 900 MHZ. TURN ON ULTRA MODE.")
+    fits(page)
+    shot(page, "16_presets_ultra_off")
+    c.stop()
+
+
+def test_licenses_window_and_project_link(browser, world, tmp_path):
+    c, page = open_page(browser, world, tmp_path)
+    opened = []
+    c.open_project = lambda: opened.append(1)
+    until(page, c, lambda: page.text_content("#ver").startswith("TINYSA UPDATER 1.0"))
+    page.click("#ver")
+    page.wait_for_timeout(300)
+    assert opened == [1]
+    page.click("#licLink")
+    page.wait_for_selector("#licbox.show")
+    rows = page.locator("#licRows tr")
+    assert rows.count() >= 12
+    assert rows.nth(0).get_attribute("aria-selected") == "true"
+    assert "Copyright © 2026 David Fisk and contributors" in page.text_content("#licText")
+    assert "GNU GENERAL PUBLIC LICENSE" in page.text_content("#licText")
+    fits(page)
+    shot(page, "17_licenses")
+    page.locator("#licRows tr", has_text="Zadig").click()
+    assert page.text_content("#licText").startswith("Zadig 2.9")
+    for i in range(rows.count()):                                   # every part has its text
+        rows.nth(i).click()
+        assert "MISSING" not in page.text_content("#licText")
+    page.click("#licClose")
+    assert page.locator("#licbox.show").count() == 0
     c.stop()

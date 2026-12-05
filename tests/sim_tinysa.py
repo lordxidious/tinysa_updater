@@ -26,7 +26,12 @@ class SimTinySA:
         self.disk_mode = False
         self.restarted_with = None     # version installed by fwupdate flash
         self.log: list[str] = []
-        self.saved: dict[int, str] = {}
+        self.saved: dict[int, object] = {}
+        self.clock = (26, 1, 1, 0, 0, 0)    # YY MM DD hh mm ss as the RTC holds them
+        self.max_hz = 7_300_000_000        # main.c STOP_MAX: lower when Ultra mode is off
+        self.touch_taps = True             # False: nobody taps the screen
+        self.touch_done = False
+        self.config_saved = 0
 
     # ---- commands ----------------------------------------------------------------------
 
@@ -40,7 +45,8 @@ class SimTinySA:
         if not args:
             return b"ch> "
         cmd, a = args[0], args[1:]
-        known = {"version", "vbat", "sd_list", "sd_read", "sd_delete", "info", "recall", "save"}
+        known = {"version", "vbat", "sd_list", "sd_read", "sd_delete", "info", "recall", "save",
+                 "time", "touchcal", "saveconfig", "sweep", "rbw", "attenuate", "lna"}
         if self.sd_update:
             known |= {"usbdisk", "fwupdate"}
         if cmd not in known:
@@ -61,12 +67,76 @@ class SimTinySA:
     def c_recall(self, a):
         if a == ["defaults"]:
             self.settings = "defaults"
+        elif len(a) == 1 and a[0].isdigit() and int(a[0]) in self.saved:
+            self.settings = self.saved[int(a[0])]
+        return b"ch> "
+
+    DEFAULTS = {"start": 0, "stop": 900_000_000, "rbw": "auto", "atten": "auto", "lna": "off"}
+
+    def _set(self, **kw):
+        cur = getattr(self, "settings", "defaults")
+        d = dict(self.DEFAULTS) if not isinstance(cur, dict) else dict(cur)
+        d.update(kw)
+        self.settings = d
+
+    def _now(self):
+        s = getattr(self, "settings", "defaults")
+        return s if isinstance(s, dict) else dict(self.DEFAULTS)
+
+    def c_time(self, a):
+        # main.c cmd_time: "time b 0xYYMMDD 0xHHMMSS" writes the RTC; anything else prints usage and the time
+        if len(a) == 3 and a[0] == "b":
+            dr, tr = int(a[1], 0), int(a[2], 0)
+            bcd = lambda v: (v >> 4) * 10 + (v & 15)  # noqa: E731
+            self.clock = (bcd(dr >> 16 & 0xFF), bcd(dr >> 8 & 0xFF), bcd(dr & 0xFF),
+                          bcd(tr >> 16 & 0xFF), bcd(tr >> 8 & 0xFF), bcd(tr & 0xFF))
+            return b"ch> "
+        y, mo, d, h, mi, se = self.clock
+        return (f"usage: time {{[y|m|d|h|min|sec] 0-99}} or {{b 0xYYMMDD 0xHHMMSS}}\r\n"
+                f"20{y:02d}/{mo:02d}/{d:02d} {h:02d}:{mi:02d}:{se:02d}\r\nch> ").encode()
+
+    def c_touchcal(self, a):
+        if not self.touch_taps:
+            return None                     # waits for the taps: no prompt comes back
+        self.touch_done = True
+        return b"first touch upper left, then lower right...done\r\ntouch cal params: 410 520 3300 3320 \r\nch> "
+
+    def c_saveconfig(self, a):
+        self.config_saved += 1
+        return b"Config saved.\r\nch> "
+
+    def c_sweep(self, a):
+        if not a:
+            n = self._now()
+            return f"{n['start']} {n['stop']} 450\r\nch> ".encode()
+        start = min(int(a[0]), self.max_hz)
+        stop = min(int(a[1]), self.max_hz) if len(a) > 1 else self._now()["stop"]
+        self._set(start=start, stop=max(start, stop))
+        return b"ch> "
+
+    def c_rbw(self, a):
+        if len(a) != 1 or (a[0] != "auto" and not 0.2 <= float(a[0]) <= 850):
+            return b"usage: rbw 0.2..850|auto\r\nch> "
+        self._set(rbw=a[0])
+        return b"ch> "
+
+    def c_attenuate(self, a):
+        if len(a) != 1 or (a[0] != "auto" and not a[0].isdigit()):
+            return b"usage: attenuate 0..31|auto\r\nch> "
+        self._set(atten=a[0])
+        return b"ch> "
+
+    def c_lna(self, a):
+        if a not in (["on"], ["off"]):
+            return b"usage: lna off|on\r\nch> "
+        self._set(lna=a[0])
         return b"ch> "
 
     def c_save(self, a):
         if len(a) != 1 or not a[0].isdigit() or not 0 <= int(a[0]) < 5:
             return b"save {id}\r\nch> "
-        self.saved[int(a[0])] = getattr(self, "settings", "user")
+        cur = getattr(self, "settings", "user")
+        self.saved[int(a[0])] = dict(cur) if isinstance(cur, dict) else cur
         return b"ch> "
 
     def c_vbat(self, a):

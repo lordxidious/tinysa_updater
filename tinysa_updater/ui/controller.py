@@ -11,10 +11,12 @@ import sys
 import threading
 import time
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 
-from tinysa_updater import APP_NAME, APP_VERSION, dfu, firmware, jobs
+from tinysa_updater import APP_NAME, APP_VERSION, dfu, firmware, jobs, licenses
 from tinysa_updater import device as dev
+from tinysa_updater import presets as pre
 from tinysa_updater.firmware import FirmwareError
 from tinysa_updater.link import LinkError
 from tinysa_updater.ui.files import file_type, size_text
@@ -71,6 +73,8 @@ class Controller:
         self.tools_getter = None            # tests: replaces the downloader for the update tools
         self.dfu_runner = None              # tests: replaces dfu.Runner
         self.failed_ports: set[str] = set()
+        self.presets_file = dfu.cache_dir().parent / "presets.json"   # the set last written
+        self.now = datetime.now             # tests: a fixed clock
         self.lock = threading.Lock()
         self._stop = threading.Event()
         if watch:
@@ -509,6 +513,132 @@ class Controller:
                 self._say("; ".join(parts) + ".")
 
         return self._run("Resetting to factory defaults", work, done)
+
+    # ---- first-use setup -----------------------------------------------------------------
+
+    def set_clock(self) -> bool:
+        """The tinySA's clock to this PC's local time, then read back."""
+        if not (self.session and self.session.tinysa):
+            return False
+
+        def work(log, progress):
+            return self.session.tinysa.set_clock(self.now())
+
+        def done(back):
+            with self.lock:
+                self.progress = 1.0
+            if back:
+                self._say(f"The tinySA clock is set to {back}.")
+            else:
+                self._say("The tinySA did not report its clock. Press SET CLOCK to try again.", error=True)
+
+        return self._run("Setting the tinySA clock", work, done)
+
+    def calibrate_touch(self) -> bool:
+        """touchcal on the tinySA: the person taps two corners on its screen, then the app saves it."""
+        if not (self.session and self.session.tinysa):
+            return False
+
+        def work(log, progress):
+            log("Tap the upper left corner, then the lower right corner on the tinySA screen.")
+            self.session.tinysa.touch_calibrate()
+
+        def done(_r):
+            with self.lock:
+                self.progress = 1.0
+            self._say("Touch calibration saved on the tinySA.")
+
+        return self._run("Calibrating the touch screen", work, done)
+
+    def presets_get(self) -> list[dict]:
+        """The set last written or saved, or the starting set."""
+        try:
+            return pre.load(self.presets_file)
+        except pre.PresetError:
+            return pre.clean(pre.DEFAULT_ROWS)
+
+    def presets_write(self, rows: list[dict]) -> str:
+        """'' when the write started; otherwise why it cannot (shown in the PRESETS box)."""
+        try:
+            want = pre.check_all(rows)
+        except pre.PresetError as e:
+            return str(e)
+        if not (self.session and self.session.tinysa):
+            return "THE TINYSA IS NOT CONNECTED."
+        try:
+            pre.save(self.presets_file, rows)
+        except OSError:
+            pass                            # the write to the tinySA still goes ahead
+
+        def work(log, progress):
+            t = self.session.tinysa
+            cut = []
+            for i, p in enumerate(want):
+                log(f"Writing {pre.SLOT_NAMES[i].lower() if i else 'the startup'} preset")
+                start, stop = t.write_preset(p)
+                if stop < p.stop_hz:
+                    cut.append((pre.SLOT_NAMES[i], stop))
+                progress(i + 1, len(want))
+            t.recall(0)
+            return cut
+
+        def done(cut):
+            with self.lock:
+                self.progress = 1.0
+            if cut:
+                names = ", ".join(n for n, _ in cut)
+                word = "PRESET" if len(cut) == 1 else "PRESETS"
+                self._say(f"{word} {names} STOP LIMITED TO {pre.fmt_freq(cut[0][1])}. TURN ON ULTRA MODE.", error=True)
+            else:
+                self._say("Presets written: STARTUP, 1, 2, 3 and 4.")
+
+        return "" if self._run("Writing the presets", work, done) else "THE APP IS BUSY. TRY AGAIN IN A MOMENT."
+
+    def presets_save_file(self, rows: list[dict]) -> str:
+        """Save the rows to a file the person picks. '' when saved or canceled; otherwise why not."""
+        try:
+            pre.check_all(rows)
+        except pre.PresetError as e:
+            return str(e)
+        path = self._pick_file(save=True)
+        if not path:
+            return ""
+        try:
+            pre.save(path, rows)
+        except OSError as e:
+            return f"CAN'T SAVE {path.name}: {e.strerror or e}".upper()
+        self._say(f"Presets saved to {path}.")
+        return ""
+
+    def presets_load_file(self) -> dict:
+        """{'rows': [...]} from a file the person picks, {'error': text}, or {} when canceled."""
+        path = self._pick_file(save=False)
+        if not path:
+            return {}
+        try:
+            return {"rows": pre.load(path)}
+        except pre.PresetError as e:
+            return {"error": str(e)}
+
+    def _pick_file(self, save: bool) -> Path | None:
+        if self.window is None:
+            return None
+        import webview
+        start = self.folder if self.folder.is_dir() else Path.home()
+        chosen = self.window.create_file_dialog(webview.FileDialog.SAVE if save else webview.FileDialog.OPEN,
+                                                directory=str(start), save_filename="tinySA presets.json",
+                                                file_types=("Preset files (*.json)",))
+        if not chosen:
+            return None
+        return Path(chosen[0] if isinstance(chosen, (list, tuple)) else chosen)
+
+    # ---- about -----------------------------------------------------------------------------
+
+    def licenses(self) -> dict:
+        return licenses.view()
+
+    def open_project(self) -> None:
+        threading.Thread(target=webbrowser.open, args=(licenses.PROJECT_URL,), daemon=True).start()
 
     def change_folder(self) -> str:
         if self.window is None:

@@ -191,3 +191,99 @@ def test_battery_bar_and_plurals():
     assert battery_fraction(3300) == 0.0 and battery_fraction(3000) == 0.0
     assert battery_fraction(3750) == 0.5
     assert plural(1, "file") == "1 file" and plural(6, "file") == "6 files"
+
+
+# ---- first-use setup: clock, touch calibration, presets, licenses -------------------------
+
+def test_set_clock_writes_bcd_and_reads_back():
+    from datetime import datetime
+    sim = SimTinySA(None)
+    t = dev.TinySA(link_for(sim))
+    back = t.set_clock(datetime(2026, 12, 5, 9, 7, 42))
+    assert "time b 0x261205 0x090742" in sim.log
+    assert sim.clock == (26, 12, 5, 9, 7, 42)
+    assert back == "2026/12/05 09:07:42"
+    assert len("time b 0x261205 0x090742") <= 47
+
+
+def test_touch_calibration_saves_config():
+    sim = SimTinySA(None)
+    t = dev.TinySA(link_for(sim))
+    t.touch_calibrate(timeout=2)
+    assert sim.touch_done and sim.config_saved == 1
+
+
+def test_touch_calibration_not_tapped_saves_nothing():
+    sim = SimTinySA(None, )
+    sim.touch_taps = False
+    t = dev.TinySA(link_for(sim))
+    with pytest.raises(LinkError):
+        t.touch_calibrate(timeout=0.5)
+    assert sim.config_saved == 0
+
+
+def test_preset_rows_are_checked():
+    from tinysa_updater import presets as pre
+    rows = pre.clean(pre.DEFAULT_ROWS)
+    got = pre.check_all(rows)
+    assert [p.slot for p in got] == [0, 1, 2, 3, 4]
+    assert got[0].start_hz == 100_000 and got[0].stop_hz == 800_000_000
+    assert got[4].start_hz == 2_400_000_000 and got[4].lna is True
+    assert pre.parse_freq("2.4 GHz") == 2_400_000_000 and pre.parse_freq("88") == 88_000_000
+    assert pre.fmt_freq(900_000_000) == "900 MHz" and pre.fmt_freq(100_000) == "100 kHz"
+    bad = [dict(r) for r in rows]
+    bad[2]["stop"] = "100 MHz"                          # below its start, 136 MHz
+    with pytest.raises(pre.PresetError, match="PRESET 2: STOP MUST BE ABOVE START"):
+        pre.check_all(bad)
+    for k, v, msg in [("start", "abc", "START IS NOT A FREQUENCY"), ("rbw", "900", "RBW IS AUTO"),
+                      ("rbw", "0.1", "RBW IS AUTO"), ("atten", "32", "ATTEN IS AUTO"), ("atten", "1.5", "ATTEN IS AUTO")]:
+        bad = [dict(r) for r in rows]
+        bad[0][k] = v
+        with pytest.raises(pre.PresetError, match=msg):
+            pre.check_all(bad)
+    ok = [dict(r) for r in rows]
+    ok[1].update(rbw="3 kHz", atten="10 dB")
+    p = pre.check_all(ok)[1]
+    assert p.rbw_khz == 3.0 and p.atten_db == 10
+    assert p.commands() == ["recall defaults", "sweep 30000000 88000000", "rbw 3", "attenuate 10", "lna off"]
+    assert all(len(c) <= 47 for q in pre.check_all(ok) for c in q.commands() + [f"save {q.slot}"])
+
+
+def test_presets_file_round_trip(tmp_path):
+    from tinysa_updater import presets as pre
+    rows = pre.clean(pre.DEFAULT_ROWS)
+    rows[3]["start"] = "420 MHz"
+    f = tmp_path / "x presets.json"
+    pre.save(f, rows)
+    assert pre.load(f) == rows
+    (tmp_path / "bad.json").write_text("{}")
+    with pytest.raises(pre.PresetError):
+        pre.load(tmp_path / "bad.json")
+
+
+def test_write_preset_reports_what_the_tinysa_kept():
+    from tinysa_updater import presets as pre
+    sim = SimTinySA(None)
+    sim.max_hz = 900_000_000                           # Ultra mode off
+    t = dev.TinySA(link_for(sim))
+    rows = pre.clean(pre.DEFAULT_ROWS)
+    want = pre.check_all(rows)
+    assert t.write_preset(want[1]) == (30_000_000, 88_000_000)
+    assert sim.saved[1] == {"start": 30_000_000, "stop": 88_000_000, "rbw": "auto", "atten": "auto", "lna": "off"}
+    assert t.write_preset(want[4]) == (900_000_000, 900_000_000)
+    assert sim.saved[4]["lna"] == "on"
+
+
+def test_licenses_list_every_part_with_its_text():
+    from tinysa_updater import APP_VERSION, licenses
+    v = licenses.view("win32")
+    names = [p["name"] for p in v["parts"]]
+    assert names[0] == "tinySA Updater" and v["parts"][0]["version"] == APP_VERSION
+    for want in ("Python", "pywebview", "pyserial", "dfu-util", "Zadig", "libusb (in dfu-util)", "WebView2 SDK",
+                 "PyInstaller bootloader"):
+        assert want in names
+    assert all(p["text"] for p in v["parts"]), [p["name"] for p in v["parts"] if not p["text"]]
+    assert v["project"] == "https://github.com/lordxidious/tinysa_updater"
+    assert "WebView2 SDK" not in [p["name"] for p in licenses.view("linux")["parts"]]
+    for p in licenses.parts("win32"):                    # every text file named in parts.json is in the folder
+        assert (licenses.folder() / p["text"]).is_file(), p["text"]

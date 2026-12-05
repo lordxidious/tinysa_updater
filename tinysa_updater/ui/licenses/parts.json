@@ -1,0 +1,167 @@
+[
+ {
+  "name": "tinySA Updater",
+  "license": "GPL-3.0-or-later",
+  "text": "GPL-3.0.txt",
+  "notice": "Copyright © 2026 David Fisk and contributors",
+  "version": "",
+  "os": ""
+ },
+ {
+  "name": "Python",
+  "license": "PSF-2.0",
+  "text": "Python.txt",
+  "version": "",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "OpenSSL (in Python)",
+  "license": "Apache-2.0",
+  "text": "openssl.txt",
+  "live": "openssl",
+  "version": "",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "libffi (in Python)",
+  "license": "MIT",
+  "text": "libffi.txt",
+  "notice": "Copyright (c) 1996-2022 Anthony Green, Red Hat, Inc and others",
+  "version": "",
+  "os": ""
+ },
+ {
+  "name": "zlib (in Python)",
+  "license": "Zlib",
+  "text": "zlib.txt",
+  "notice": "(C) 1995-2022 Jean-loup Gailly and Mark Adler",
+  "live": "zlib",
+  "only_if_live": true,
+  "version": "",
+  "os": ""
+ },
+ {
+  "name": "zlib-ng (in Python)",
+  "license": "Zlib",
+  "text": "zlib-ng.txt",
+  "notice": "(C) 1995-2024 Jean-loup Gailly and Mark Adler",
+  "live": "zlib-ng",
+  "only_if_live": true,
+  "version": "",
+  "os": ""
+ },
+ {
+  "name": "pywebview",
+  "version": "6.2.1",
+  "license": "BSD-3-Clause",
+  "text": "pywebview.txt",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "pyserial",
+  "version": "3.5",
+  "license": "BSD-3-Clause",
+  "text": "pyserial.txt",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "bottle",
+  "version": "0.13.5",
+  "license": "MIT",
+  "text": "bottle.txt",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "proxy_tools",
+  "version": "0.1.0",
+  "license": "MIT",
+  "text": "proxy_tools.txt",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "typing_extensions",
+  "version": "4.16.0",
+  "license": "PSF-2.0",
+  "text": "typing_extensions.txt",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "pythonnet",
+  "version": "3.2.1",
+  "license": "MIT",
+  "text": "pythonnet.txt",
+  "os": "win32",
+  "notice": ""
+ },
+ {
+  "name": "clr_loader",
+  "version": "0.3.1",
+  "license": "MIT",
+  "text": "clr_loader.txt",
+  "os": "win32",
+  "notice": ""
+ },
+ {
+  "name": "cffi",
+  "version": "2.1.1",
+  "license": "MIT",
+  "text": "cffi.txt",
+  "os": "win32",
+  "notice": ""
+ },
+ {
+  "name": "pycparser",
+  "version": "3.12",
+  "license": "BSD-3-Clause",
+  "text": "pycparser.txt",
+  "os": "win32",
+  "notice": ""
+ },
+ {
+  "name": "WebView2 SDK",
+  "license": "BSD-3-Clause",
+  "text": "webview2.txt",
+  "os": "win32",
+  "version": "",
+  "notice": ""
+ },
+ {
+  "name": "dfu-util",
+  "version": "0.9",
+  "license": "GPL-2.0-or-later",
+  "text": "GPL-2.0.txt",
+  "notice": "Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc. Copyright 2010-2016 Tormod Volden and Stefan Schmidt",
+  "os": ""
+ },
+ {
+  "name": "libusb (in dfu-util)",
+  "license": "LGPL-2.1-or-later",
+  "text": "LGPL-2.1.txt",
+  "version": "",
+  "notice": "",
+  "os": ""
+ },
+ {
+  "name": "Zadig",
+  "version": "2.9",
+  "license": "GPL-3.0",
+  "text": "GPL-3.0.txt",
+  "notice": "Copyright Pete Batard and the libwdi contributors",
+  "os": ""
+ },
+ {
+  "name": "PyInstaller bootloader",
+  "version": "6.22.3",
+  "license": "GPL-2.0-or-later WITH Bootloader-exception",
+  "text": "pyinstaller.txt",
+  "notice": "Copyright © 2010-2023, PyInstaller Development Team",
+  "os": ""
+ }
+]

@@ -106,6 +106,30 @@ class Bridge:
     def change_folder(self):
         return self._c.change_folder()
 
+    def set_clock(self):
+        return self._c.set_clock()
+
+    def calibrate_touch(self):
+        return self._c.calibrate_touch()
+
+    def presets_get(self):
+        return self._c.presets_get()
+
+    def presets_write(self, rows):
+        return self._c.presets_write(list(rows or []))
+
+    def presets_save_file(self, rows):
+        return self._c.presets_save_file(list(rows or []))
+
+    def presets_load_file(self):
+        return self._c.presets_load_file()
+
+    def licenses(self):
+        return self._c.licenses()
+
+    def open_project(self):
+        return self._c.open_project()
+
     def open_folder(self):
         return self._c.open_folder()
 

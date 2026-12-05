@@ -16,6 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join("tinysa_updater", "__main__.py")
 VERSION_FILE = os.path.join("tinysa_updater", "__init__.py")     # where APP_VERSION is set
 PAGE = os.path.join("tinysa_updater", "ui", "index.html")
+LICENSES = os.path.join("tinysa_updater", "ui", "licenses")             # the LICENSES window: parts.json and texts
+ICON = os.path.join("tools", "icon.ico")                                    # the app icon, drawn from docs/assets/icon.svg
 BUNDLED = os.path.join("tinysa_updater", "bundled")              # dfu-util, Zadig and their licenses
 PYINSTALLER_SPEC = "pyinstaller==6.22.3"
 # Never packed: optional imports of other parts the app does not use, which PyInstaller would otherwise pack at
@@ -40,12 +42,14 @@ def command(version):
     sep = ";" if os.name == "nt" else ":"
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
            "--name", app_name(version),
+           "--icon", os.path.join(ROOT, ICON),
            "--paths", ROOT,
            "--distpath", os.path.join(ROOT, "dist"),
            "--workpath", os.path.join(ROOT, "build"),
            "--specpath", os.path.join(ROOT, "build"),
            "--add-data", os.path.join(ROOT, PAGE) + sep + os.path.join("tinysa_updater", "ui"),
            "--add-data", os.path.join(ROOT, BUNDLED) + sep + BUNDLED,
+           "--add-data", os.path.join(ROOT, LICENSES) + sep + LICENSES,
            "--hidden-import", "serial.tools.list_ports"]
     for mod in NEVER_PACK:
         cmd += ["--exclude-module", mod]

@@ -4,7 +4,7 @@ Download it, plug in the tinySA, and update.
 
 ## Download
 
-Download `tinySA Updater 1.0.6.exe` from [GitHub Releases](https://github.com/lordxidious/tinysa_updater/releases). It is one file and needs no installer. To build it yourself instead, see [Building](BUILDING.md).
+Download `tinySA Updater 1.0.7.exe` from [GitHub Releases](https://github.com/lordxidious/tinysa_updater/releases). It is one file and needs no installer. To build it yourself instead, see [Building](BUILDING.md).
 
 ## What It Needs
 

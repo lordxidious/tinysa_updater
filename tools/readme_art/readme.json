@@ -53,8 +53,8 @@
   "row": [
    {
     "icon": "gear",
-    "title": "Factory reset",
-    "text": "Settings and the startup preset go back to how the tinySA shipped. Calibration is never touched."
+    "title": "First-use setup",
+    "text": "Sets the clock, calibrates the touch screen and writes presets. Factory reset never touches calibration."
    },
    {
     "icon": "info",
@@ -81,8 +81,8 @@
     "Turn it on and connect it with a USB-C data cable."
    ],
    [
-    "Update",
-    "Press UPDATE FIRMWARE. The app does the rest and says when it is done."
+    "Update and set up",
+    "Press UPDATE FIRMWARE, then SET CLOCK, CALIBRATE TOUCH and PRESETS."
    ]
   ]
  },
@@ -165,7 +165,7 @@
   "title": "Test results",
   "items": [
    [
-    "37",
+    "47",
     "Tests passing",
     "Unit and end-to-end tests against a simulated tinySA, plus a lint check"
    ],
@@ -175,9 +175,9 @@
     "A ZS407 on v1.4-200 brought to v1.4-345 with the one-time update on Windows 11"
    ],
    [
-    "3",
+    "6",
     "Still to confirm",
-    "An SD card update, a file copy and a factory reset on a real tinySA"
+    "An SD card update, copy, reset, clock, touch calibration and presets on a real tinySA"
    ]
   ]
  },
@@ -371,7 +371,7 @@
  "readme_order": [
   [
    "features",
-   "Features: firmware update, one-time update, SD card files, factory reset, model, firmware and battery at a glance, plug and go",
+   "Features: firmware update, one-time update, SD card files, factory reset and first-use setup, model, firmware and battery at a glance, plug and go",
    "docs/FEATURES.md"
   ],
   [
@@ -391,7 +391,7 @@
   ],
   [
    "status",
-   "Test results: 37 tests passing, one tinySA updated for real, three things still to confirm on real hardware",
+   "Test results: 47 tests passing, one tinySA updated for real, six things still to confirm on real hardware",
    "docs/TESTING.md"
   ],
   [

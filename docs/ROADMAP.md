@@ -1,18 +1,14 @@
 # tinySA Updater roadmap
 
-## Next
-
-- **SET CLOCK:** sets the tinySA's clock to the PC's time, with the tinySA's own `time` command.
-- **CALIBRATE TOUCH:** starts the tinySA's touch screen calibration, then stores it with `saveconfig`.
-- **PRESETS:** a box to fill in the startup preset and presets 1 to 4 (start, stop, RBW, attenuation, LNA) and write them to the tinySA with `sweep`, `rbw`, `attenuate`, `lna` and `save`, with Save File and Load File to keep a set on the PC.
-
 ## Built, needs hardware to confirm
 
 - **Update through the SD card** on firmware v1.4-252 or newer.
 - **Copy and delete SD card files.**
 - **Factory reset.**
+- **SET CLOCK, CALIBRATE TOUCH and PRESETS.**
 - **Ultra ZS405 and Ultra+ ZS406.**
 
 ## Done
 
+- 1.0.7: An app icon for the program, its taskbar button and the desktop shortcut. SET CLOCK sets the tinySA's clock to the PC's time and reads it back. CALIBRATE TOUCH starts the tinySA's touch calibration and saves it. PRESETS writes the startup preset and presets 1 to 4 (start, stop, RBW, attenuation, LNA), reads each back, and says when the tinySA limited STOP because Ultra mode is off; Save File and Load File keep a set on the PC, and the set last written comes back next time. The top bar has a link to this project and a LICENSES window listing every part in the app with its version, license and full license text. Checked in the Linux workspace against the simulated tinySA; Windows and a real tinySA are not yet checked.
 - 1.0.6: First version on GitHub. Firmware update through the SD card; the one-time update over USB DFU for firmware older than v1.4-252, with dfu-util and Zadig packed into the app and checked by SHA-256 (proven on a ZS407, v1.4-200 to v1.4-345); SD card copy and delete; factory reset; setup.bat and the builder menu. The RXVANE look: a glass top bar with the version, glass cards, buttons with no outline, a teal UPDATE FIRMWARE, a red DELETE and FACTORY RESET, and buttons in a group one width. Checked in the Linux workspace with the tests; the 1.0.6 look is not yet checked on Windows.

@@ -138,10 +138,49 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .side .acts button{width:160px;padding:0}
 .cmd button{width:96px;padding:0}
 .cmd .title,.cmd .cnt{white-space:nowrap;flex:none}
+/* top bar links: the project page and the LICENSES window */
+.top .links{display:flex;gap:16px;align-items:center}
+.top a{font-size:12px;color:var(--s1);text-decoration:none;cursor:pointer}
+.top a:hover{text-decoration:underline}
+/* PRESETS */
+#presetbox .box{width:780px}
+.pt{width:100%;border-spacing:0 6px}
+.pt th{position:static;background:none;height:24px}
+.pt td{height:34px;overflow:visible}
+.pt tbody tr{cursor:default}
+.pt tbody tr:hover td,.pt tbody tr:nth-child(odd) td{background:none}
+.pt td.slot{color:var(--yellow);font-weight:600}
+.pt input,.pt select{width:112px;height:28px;border:none;border-radius:8px;background:var(--gl-field);box-shadow:inset 0 1px 0 var(--gl-hi);
+  color:var(--ink);font:400 13px "Segoe UI",system-ui,sans-serif;text-align:center;text-transform:none;letter-spacing:0;padding:0 6px;
+  user-select:text;outline:none}
+.pt input:focus,.pt select:focus{box-shadow:inset 0 0 0 1px var(--s1)}
+.pt select{text-align-last:center}
+.pmsg{min-height:16px;font-size:12px;line-height:16px;color:var(--crit);margin-top:8px}
+.box .r.split{justify-content:space-between}
+.box .r.split>span{display:flex;gap:8px}
+/* LICENSES */
+#licbox .box{width:880px;height:520px;display:flex;flex-direction:column}
+#licbox .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#licbox .lh .h{margin:0;color:var(--s1)}
+#licbox .lh button{width:140px;padding:0}
+.lic{display:flex;gap:12px;flex:1;min-height:0}
+.liclist{width:360px;flex:none;overflow-y:auto;overflow-x:hidden;border-radius:12px;background:var(--gl-field)}
+.liclist table{width:100%}
+.liclist td,.liclist th{font-size:11px;height:28px}
+.liclist td:first-child,.liclist th:first-child{text-align:left;padding-left:2ch;text-transform:none;letter-spacing:0}
+.liclist td{text-transform:none;letter-spacing:0}
+.liclist tbody tr[aria-selected=true] td{background:color-mix(in srgb,var(--s1) 14%,transparent)}
+.lictext{flex:1;min-width:0;overflow-y:auto;border-radius:12px;background:var(--gl-field);padding:12px 16px;font-size:11px;font-weight:400;
+  line-height:1.45;text-transform:none;letter-spacing:0;user-select:text}
+.lictext .lt{font-size:12px;font-weight:600;color:var(--s1)}
+.lictext .ls{font-weight:600;color:var(--ink2);margin:2px 0 8px}
+.lictext .lr{border-top:1px solid var(--gl-edge);margin:0 0 10px}
+.lictext h4{margin:12px 0 5px;font-size:11px;font-weight:600;color:var(--ink2)}
+.lictext p{margin:0 0 6px}
 </style>
 </head>
 <body>
-<div class="top"><span class="app">TINYSA UPDATER</span><span class="spacer"></span><span class="ver" id="ver"></span></div>
+<div class="top"><span class="app">TINYSA UPDATER</span><span class="spacer"></span><span class="links"><a id="ver" href="#" title="https://github.com/lordxidious/tinysa_updater"></a><a id="licLink" href="#">LICENSES</a></span></div>
 <div class="wrap">
   <div class="side glass">
     <div>
@@ -160,6 +199,9 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       <button id="bUpdate">UPDATE FIRMWARE</button>
       <button id="bCheck">CHECK AGAIN</button>
       <button id="bConnect">CONNECT</button>
+      <button id="bClock">SET CLOCK</button>
+      <button id="bTouch">CALIBRATE TOUCH</button>
+      <button id="bPresets">PRESETS</button>
     </div>
     <span class="spacer"></span>
     <div class="acts"><button class="del" id="bReset">FACTORY RESET</button></div>
@@ -215,6 +257,28 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   <div id="oSteps"></div>
   <div class="r"><button id="oCancel">CANCEL</button></div>
 </div></div>
+<div class="ovl" id="presetbox"><div class="box">
+  <div class="h">PRESETS</div>
+  <table class="pt">
+    <colgroup><col style="width:100px"><col><col><col><col><col></colgroup>
+    <thead><tr><th>PRESET</th><th>START</th><th>STOP</th><th>RBW</th><th>ATTEN</th><th>LNA</th></tr></thead>
+    <tbody id="pRows"></tbody>
+  </table>
+  <div class="pmsg" id="pMsg"></div>
+  <div class="r split"><span><button id="pLoad">LOAD FILE</button><button id="pSave">SAVE FILE</button></span>
+    <span><button id="pNo">CANCEL</button><button class="pri" id="pYes">WRITE</button></span></div>
+</div></div>
+<div class="ovl" id="licbox"><div class="box">
+  <div class="lh"><div class="h">LICENSES</div><button id="licClose">CLOSE</button></div>
+  <div class="lic">
+    <div class="liclist"><table>
+      <colgroup><col style="width:46%"><col style="width:22%"><col style="width:32%"></colgroup>
+      <thead><tr><th>PART</th><th>VERSION</th><th>LICENSE</th></tr></thead>
+      <tbody id="licRows"></tbody>
+    </table></div>
+    <div class="lictext" id="licText" tabindex="0"></div>
+  </div>
+</div></div>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -229,7 +293,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 
   function draw(s) {
     S = s;
-    $('ver').textContent = s.version;
+    $('ver').textContent = 'TINYSA UPDATER ' + s.version;
     const idle = !s.busy;
     $('dot').className = 'dot ' + (s.connected ? 'on' : 'off');
     $('conn').textContent = s.connected ? 'CONNECTED  ' + s.port : 'NOT CONNECTED';
@@ -247,6 +311,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       port.innerHTML = s.ports.map(p => '<option>' + esc(p) + '</option>').join('');
     $('bConnect').textContent = s.connected ? 'RECONNECT' : 'CONNECT';
     $('bReset').disabled = !idle || !s.connected;
+    for (const b of ['bClock', 'bTouch', 'bPresets']) $(b).disabled = !idle || !s.connected;
     $('bConnect').disabled = !idle;
     $('bCheck').disabled = !idle;
     $('bUpdate').disabled = !idle || !s.connected;
@@ -349,6 +414,63 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   $('cNo').onclick = () => $('confirm').classList.remove('show');
   $('cYes').onclick = () => { $('confirm').classList.remove('show'); call(mode === 'onetime' ? 'one_time_update' : 'update'); };
   $('oCancel').onclick = () => call('cancel_one_time');
+  // ---- PRESETS ----
+  const SLOTS = ['STARTUP', '1', '2', '3', '4'];
+  function pFill(rows) {
+    $('pRows').innerHTML = rows.map((r, i) => '<tr><td class="slot">' + SLOTS[i] + '</td>' +
+      ['start', 'stop', 'rbw', 'atten'].map(k => '<td><input data-k="' + k + '" value="' + esc(r[k]) + '" spellcheck="false"></td>').join('') +
+      '<td><select data-k="lna"><option value="0"' + (r.lna ? '' : ' selected') + '>OFF</option><option value="1"' + (r.lna ? ' selected' : '') + '>ON</option></select></td></tr>').join('');
+  }
+  function pRead() {
+    return [...$('pRows').querySelectorAll('tr')].map(tr => {
+      const r = {}; tr.querySelectorAll('[data-k]').forEach(e => { r[e.dataset.k] = e.dataset.k === 'lna' ? e.value === '1' : e.value; }); return r;
+    });
+  }
+  const pSay = t => { $('pMsg').textContent = t || ''; };
+  $('bPresets').onclick = async () => { pFill(await call('presets_get') || []); pSay(''); $('presetbox').classList.add('show'); };
+  $('pNo').onclick = () => $('presetbox').classList.remove('show');
+  $('pYes').onclick = async () => { const e = await call('presets_write', pRead()); if (e) pSay(e); else $('presetbox').classList.remove('show'); };
+  $('pSave').onclick = async () => pSay(await call('presets_save_file', pRead()));
+  $('pLoad').onclick = async () => { const r = await call('presets_load_file'); if (r && r.rows) { pFill(r.rows); pSay(''); } else if (r && r.error) pSay(r.error); };
+  $('bClock').onclick = () => call('set_clock');
+  $('bTouch').onclick = () => call('calibrate_touch');
+
+  // ---- the project page and the LICENSES window ----
+  let lic = null;
+  function licHtml(raw) {                      // a license text laid out: title block, headings, numbered sections
+    const paras = raw.replace(/\r\n/g, '\n').split(/\n\s*\n/).filter(p => p.trim());
+    return paras.map((p, i) => {
+      const lines = p.replace(/^\n+|\n+$/g, '').split('\n').filter(l => !/^\s*[=\-]{3,}\s*$/.test(l));
+      const text = lines.map(l => l.trim()).join(' ').replace(/\s+/g, ' ');
+      const listy = lines.length > 1 && lines.some(l => /^\s*([-*\u2022]|\(?[0-9a-z]{1,2}[.)])\s/.test(l)) && !/^\s*\d+\.\s/.test(lines[0]);
+      if (i === 0 && lines.length <= 4 && lines.every(l => l.trim().length <= 72))
+        return '<div style="text-align:center;font-weight:600;margin:2px 0 8px">' + lines.map(l => esc(l.trim())).join('<br>') + '</div>';
+      if (text === 'Preamble' || (text === text.toUpperCase() && /[A-Z]/.test(text) && text.length <= 90)) return '<h4>' + esc(text.toUpperCase()) + '</h4>';
+      if (listy) return '<p>' + lines.map(l => esc(l.trim())).join('<br>') + '</p>';
+      let m = text.match(/^(\d+)\.\s+(.*)$/);
+      if (m) return '<p style="padding-left:22px;text-indent:-22px"><b style="display:inline-block;width:22px;text-indent:0;font-weight:600">' + m[1] + '.</b>' + esc(m[2]) + '</p>';
+      return '<p>' + esc(text) + '</p>';
+    }).join('');
+  }
+  function licShow(i) {
+    const p = lic && lic.parts[i]; if (!p) return;
+    document.querySelectorAll('#licRows tr').forEach((tr, j) => tr.setAttribute('aria-selected', j === i));
+    const sub = i === 0 ? lic.copyright : (p.notice || '');
+    $('licText').innerHTML = '<div class="lt">' + esc(p.name + (p.version ? ' ' + p.version : '')) + '</div>' +
+      (sub ? '<div class="ls">' + esc(sub) + '</div>' : '') + '<div class="lr"></div>' + (p.text ? licHtml(p.text) : '<p>MISSING</p>');
+    $('licText').scrollTop = 0;
+  }
+  $('licLink').onclick = async e => {
+    e.preventDefault();
+    lic = await call('licenses'); if (!lic) return;
+    $('licRows').innerHTML = lic.parts.map((p, i) => '<tr data-i="' + i + '"><td title="' + esc(p.name) + '">' + esc(p.name) + '</td><td title="' +
+      esc(p.version) + '">' + esc(p.version) + '</td><td title="' + esc(p.license) + '">' + esc(p.license) + '</td></tr>').join('');
+    licShow(0); $('licbox').classList.add('show');
+  };
+  $('licRows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) licShow(+tr.dataset.i); });
+  $('licClose').onclick = () => $('licbox').classList.remove('show');
+  $('ver').onclick = e => { e.preventDefault(); call('open_project'); };
+
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   if (api()) poll(); else window.addEventListener('pywebviewready', poll);

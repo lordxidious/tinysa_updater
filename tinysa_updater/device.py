@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import datetime
 
 from tinysa_updater.link import Link, LinkError
 
@@ -17,6 +18,8 @@ MODELS = {
 
 VERSION_RE = re.compile(r"tinySA4?_v(\d+)\.(\d+)-(\d+)")
 SD_FW_NAME = "TSAFW.BIN"
+CLOCK_RE = re.compile(r"20\d\d/\d\d/\d\d \d\d:\d\d:\d\d")
+TOUCH_WAIT = 180            # seconds to tap both corners
 # v1.4-252: SD card update keeps config/calibration, and the console stays up in USB DISK mode
 MIN_SD_UPDATE = (1, 4, 252)     # 8.3 name: fits the 47 character command line in any form
 
@@ -106,6 +109,51 @@ class TinySA:
         self.link.command("recall defaults", timeout=30)
         for slot in ([0, 1, 2, 3, 4] if presets else [0]):
             self.link.command(f"save {slot}", timeout=30)
+
+    # ---- first-use setup ---------------------------------------------------------------
+
+    def clock(self) -> str:
+        """The tinySA's clock as it prints it: "time ?" ends with 20YY/MM/DD HH:MM:SS (main.c cmd_time)."""
+        for ln in self.link.command("time ?"):
+            m = CLOCK_RE.search(ln)
+            if m:
+                return m.group(0)
+        return ""
+
+    def set_clock(self, when: datetime) -> str:
+        """time b 0xYYMMDD 0xHHMMSS: the RTC date and time registers in BCD (main.c cmd_time, rtc.c rtc_set_time).
+        Returns the clock read back."""
+        self.link.command(f"time b 0x{when:%y%m%d} 0x{when:%H%M%S}")
+        return self.clock()
+
+    def touch_calibrate(self, timeout: float = TOUCH_WAIT) -> None:
+        """touchcal waits on the tinySA until both corners are tapped, then prints done (main.c cmd_touchcal);
+        saveconfig keeps it (main.c cmd_saveconfig: config_save, then "Config saved.")."""
+        lines = self.link.command("touchcal", timeout=timeout)
+        if not any("done" in ln for ln in lines):
+            raise LinkError("The touch calibration did not finish. Press CALIBRATE TOUCH to try again.")
+        if "Config saved." not in self.link.command("saveconfig", timeout=30):
+            raise LinkError("The tinySA did not save the touch calibration. Press CALIBRATE TOUCH to try again.")
+
+    def sweep(self) -> tuple[int, int]:
+        """The start and stop the tinySA is using: "sweep" prints start stop points (main.c cmd_sweep)."""
+        for ln in self.link.command("sweep"):
+            nums = ln.split()
+            if len(nums) >= 2 and nums[0].isdigit() and nums[1].isdigit():
+                return int(nums[0]), int(nums[1])
+        raise LinkError("The tinySA did not report its sweep.")
+
+    def write_preset(self, preset) -> tuple[int, int]:
+        """Defaults, then the preset's settings, then save {slot}. Returns the start and stop the tinySA kept
+        (it lowers STOP to its own top when Ultra mode is off: main.c set_sweep_frequency, STOP_MAX)."""
+        for line in preset.commands():
+            self.link.command(line, timeout=30)
+        kept = self.sweep()
+        self.link.command(f"save {preset.slot}", timeout=30)
+        return kept
+
+    def recall(self, slot: int) -> None:
+        self.link.command(f"recall {slot}", timeout=30)
 
     # ---- USB disk mode -----------------------------------------------------------------
 
