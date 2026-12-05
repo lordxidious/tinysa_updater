@@ -1,0 +1,15 @@
+[project]
+name = "tinysa-updater"
+version = "1.0.6"
+requires-python = ">=3.15,<3.16"
+
+[tool.ruff]
+line-length = 130
+target-version = "py315"
+extend-exclude = ["tools/readme_art"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

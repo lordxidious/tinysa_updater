@@ -1,0 +1,6 @@
+# The test-only packages, pinned. [4] CHECK AND INSTALL REQUIREMENTS installs them; the app does not use them.
+# The page tests drive Microsoft Edge on Windows (the engine of the app window), so no browser is downloaded.
+-c constraints.txt
+pytest==9.2.0
+playwright==1.65.3
+ruff==0.17.6

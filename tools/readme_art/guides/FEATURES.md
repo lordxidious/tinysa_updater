@@ -1,0 +1,24 @@
+# Features
+
+What each part of the window does.
+
+## The Side Panel
+
+- **Connection:** the port the tinySA is on, its model and its hardware version.
+- **Installed Firmware** and **Latest Firmware:** the newest release is read from the tinySA firmware page.
+- **Battery:** the voltage and a bar for the charge level.
+- **UPDATE FIRMWARE:** downloads the newest firmware, checks it, copies it to the tinySA's SD card over USB and has the tinySA install it. Settings and calibration are kept.
+- **CHECK AGAIN** and **RECONNECT:** check for a newer firmware, and connect to the tinySA again.
+- **FACTORY RESET:** sets the tinySA back to its default settings and stores them as the startup preset, the same as the tinySA's own Factory Defaults. It can also reset presets 1 to 4 and delete every file on the SD card. Calibration and firmware are never touched.
+
+## SD Card
+
+- The table lists every file on the tinySA's SD card with its type and size.
+- **COPY** copies the ticked files, and **COPY ALL** copies every file, to the Save To folder. A file is never overwritten: a second copy gets _1, _2 and so on.
+- **DELETE** deletes the ticked files from the SD card, after asking.
+- **REFRESH** reads the SD card again.
+- **CHANGE FOLDER** picks the Save To folder, and **OPEN FOLDER** opens it.
+
+## One-Time Update
+
+Firmware older than v1.4-252 cannot update through the SD card. The app then runs a one-time update over USB DFU in six steps: the firmware is downloaded and checked, the update tools are made ready, the tinySA is started in update mode with the jog wheel held in, the USB driver is installed once with Zadig, the firmware is installed with dfu-util, and the tinySA restarts and is checked.

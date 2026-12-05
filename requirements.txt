@@ -1,0 +1,8 @@
+# Everything tinySA Updater needs at run time, at the exact versions it is built and tested with.
+# Every package these pull in is pinned too, in constraints.txt (read by the line below).
+#
+#   pywebview  the app window (Edge WebView2 on Windows)
+#   pyserial   the USB serial link to the tinySA
+-c constraints.txt
+pywebview==6.2.1
+pyserial==3.5

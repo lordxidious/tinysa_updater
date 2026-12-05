@@ -1,0 +1,26 @@
+# Every package the builder and the tests install, at the exact version chosen, including the ones pulled in by
+# requirements.txt, requirements-build.txt and requirements-test.txt. All of them install on Python 3.15.
+altgraph==0.17.5
+bottle==0.13.5
+cffi==2.1.1 ; sys_platform == 'win32'
+clr-loader==0.3.1 ; sys_platform == 'win32'
+colorama==0.4.6 ; sys_platform == 'win32'
+greenlet==3.5.6
+iniconfig==2.3.1
+packaging==26.4
+pefile==2024.8.26 ; sys_platform == 'win32'
+playwright==1.65.3
+pluggy==1.7.0
+proxy-tools==0.1.0
+pycparser==3.12 ; sys_platform == 'win32'
+pygments==2.21.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+pyserial==3.5
+pytest==9.2.0
+pythonnet==3.2.1 ; sys_platform == 'win32'
+pywebview==6.2.1
+pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
+ruff==0.17.6
+setuptools==84.2.1
+typing-extensions==4.16.0

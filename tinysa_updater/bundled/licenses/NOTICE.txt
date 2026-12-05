@@ -1,0 +1,17 @@
+tinySA Updater carries two unmodified programs, used only for the one-time update of firmware older than v1.4-252.
+
+dfu-util 0.9 (dfu-util-static.exe)
+  Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc.
+  Copyright 2010-2016 Tormod Volden and Stefan Schmidt
+  License: GNU General Public License version 2 or later (dfu-util GPL-2.0.txt).
+  Statically linked with libusb, GNU Lesser General Public License version 2.1 (libusb LGPL-2.1.txt).
+  This copy: http://athome.kaashoek.com/tinySA4/DFU/dfu-util-static.exe
+  SHA-256: 1f4687d0f11f0eede72d582fb5174537d5820de515862a8041ac9506b4a6fa1e
+  Source code: https://dfu-util.sourceforge.net/ (release 0.9) and https://github.com/libusb/libusb
+
+Zadig 2.9 (zadig-2.9.exe)
+  Copyright Pete Batard and the libwdi contributors.
+  License: GNU General Public License version 3 (Zadig GPL-3.0.txt).
+  This copy: https://github.com/pbatard/libwdi/releases/download/v1.5.1/zadig-2.9.exe
+  SHA-256: 4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b
+  Source code: https://github.com/pbatard/libwdi (tag v1.5.1)

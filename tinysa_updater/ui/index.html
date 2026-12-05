@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tinySA Updater</title>
+<style>
+
+:root{
+  --page:#f4f5f7; --surface:#ffffff; --ink:#111318; --ink2:#4f5663; --muted:#626977;
+  --grid:#dfe2e7; --axis:#c9ced6; --hover:#eceef1; --sel:#e6f5f2;
+  --s1:#00796b; --s4:#8a5a00; --good:#0a7d38; --crit:#c62828; --on-accent:#ffffff;
+  --gl1:rgba(255,255,255,.85); --gl2:rgba(255,255,255,.6); --gledge:rgba(0,0,0,.09); --glhead:rgba(248,249,251,.94);
+  --yellow:#8a5a00; --orange:#c05a00; --red:#c62828;
+  --gl-panel:rgba(248,249,251,.94); --gl-top:rgba(255,255,255,.6); --gl-card1:rgba(255,255,255,.85); --gl-card2:rgba(255,255,255,.6);
+  --gl-edge:rgba(0,0,0,.07); --gl-field:rgba(0,0,0,.05); --gl-btn:rgba(0,0,0,.06); --gl-hi:rgba(255,255,255,.7);
+  --gl-shadow:rgba(0,0,0,.12); --gl-stripe:rgba(0,0,0,.03); --gl-track:rgba(0,0,0,.14);
+}
+:root{color-scheme:light}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;
+  --page:#090a0f; --surface:#12141c; --ink:#cfd8dc; --ink2:#9aa5ad; --muted:#96a0aa;
+  --grid:#1a1f2c; --axis:#222634; --hover:#1a1d26; --sel:#0c1f24;
+  --s1:#00ffcc; --s4:#ffcc00; --good:#00ff66; --crit:#ff3b3b; --on-accent:#090a0f;
+  --gl1:rgba(255,255,255,.085); --gl2:rgba(255,255,255,.035); --gledge:rgba(255,255,255,.08); --glhead:rgba(26,28,34,.9);
+  --yellow:#ffcc00; --orange:#ff8c00; --red:#ff3b3b;
+  --gl-panel:rgba(26,28,34,.9); --gl-top:rgba(255,255,255,.07); --gl-card1:rgba(255,255,255,.085); --gl-card2:rgba(255,255,255,.035);
+  --gl-edge:rgba(255,255,255,.08); --gl-field:rgba(255,255,255,.07); --gl-btn:rgba(255,255,255,.09); --gl-hi:rgba(255,255,255,.08);
+  --gl-shadow:rgba(0,0,0,.35); --gl-stripe:rgba(255,255,255,.035); --gl-track:rgba(255,255,255,.16);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--page);color:var(--ink);font:600 13px/1.4 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  text-transform:uppercase;letter-spacing:.02em;user-select:none}
+button{font:inherit;text-transform:uppercase;letter-spacing:.02em;cursor:pointer;height:32px;padding:0 16px;white-space:nowrap;
+  border-radius:999px;border:1px solid var(--gledge);background:linear-gradient(180deg,var(--gl1),var(--gl2));color:var(--ink)}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--s1);border-color:var(--s1);color:var(--on-accent)}
+button.del{color:var(--crit);border-color:var(--crit)}
+button.pri.danger{background:var(--crit);border-color:var(--crit);color:#fff}
+button.full{width:100%}
+select{font:inherit;height:32px;width:100%;border-radius:999px;border:1px solid var(--gledge);padding:0 12px;color:var(--ink);
+  background:linear-gradient(180deg,var(--gl1),var(--gl2))}
+.glass{background:linear-gradient(180deg,var(--gl1),var(--gl2)),var(--surface);border:1px solid var(--axis);border-radius:12px}
+.wrap{display:flex;gap:16px;padding:16px;height:100%}
+.spacer{flex:1}
+/* device panel */
+.side{width:280px;flex:none;padding:20px;display:flex;flex-direction:column;gap:12px}
+.k{font-size:11px;color:var(--ink2);white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:1px}
+.dot.on{background:var(--good)} .dot.off{background:var(--crit)}
+.devname{font-size:20px;line-height:28px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:11px;color:var(--ink2);height:16px}
+.sep{height:1px;background:var(--axis);margin:4px 0}
+.row{display:flex;justify-content:space-between;align-items:baseline;height:24px}
+.row .v{font-size:15px;white-space:nowrap}
+.v.warn{color:var(--s4)} .v.good{color:var(--good)} .v.bad{color:var(--crit)}
+.bat{height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.bat>div{height:100%;width:0;background:var(--good)} .bat>div.low{background:var(--crit)}
+.side .acts{display:flex;flex-direction:column;gap:8px;align-items:center}
+/* SD card */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 20px}
+.cmd{display:flex;align-items:center;gap:8px;height:40px;flex:none}
+.title{font-size:18px;line-height:24px}
+.cnt{font-size:11px;color:var(--ink2);border:1px solid var(--grid);border-radius:999px;height:24px;line-height:22px;padding:0 10px;margin-left:8px;white-space:nowrap}
+.tbl{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:12px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+col.c-box{width:36px} col.c-name{width:240px} col.c-type{width:150px} col.c-size{width:120px}
+th{position:sticky;top:0;z-index:1;background:linear-gradient(var(--gl1),var(--gl1)),var(--surface);height:32px;padding:0;font-size:11px;color:var(--ink2);text-align:center;font-weight:600}
+td{height:32px;padding:0;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:center}
+td.name,th.name{text-align:left;padding-left:2ch}
+td.name{text-transform:none;letter-spacing:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:var(--sel)}
+tbody tr td:first-child{border-radius:6px 0 0 6px} tbody tr td:last-child{border-radius:0 6px 6px 0}
+tbody tr.folder{cursor:default}
+input[type=checkbox]{width:14px;height:14px;margin:0;vertical-align:middle;accent-color:var(--s1);pointer-events:none}
+.empty{padding:48px 0;text-align:center;color:var(--ink2);font-size:12px}
+.foot{display:flex;align-items:center;gap:8px;height:52px;border-top:1px solid var(--axis);padding-top:12px;flex:none}
+.path{font-size:12px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.prog{height:2px;background:var(--grid);margin-top:12px;overflow:hidden;flex:none;visibility:hidden}
+.prog.on{visibility:visible}
+.prog>div{height:100%;width:0;background:var(--s1);transition:width .2s}
+.status{font-size:12px;line-height:16px;color:var(--ink2);min-height:32px;padding-top:8px;flex:none}
+.status.err{color:var(--crit)}
+/* boxes */
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
+.ovl.show{display:flex}
+.box{width:640px;padding:24px;border:1px solid var(--gledge);border-radius:12px;
+  background:linear-gradient(180deg,var(--gl1),var(--gl2)),var(--surface)}
+.box .h{font-size:16px;line-height:24px;margin-bottom:12px}
+.box .p{font-size:12px;line-height:16px;color:var(--ink2);margin:8px 0}
+.box .names{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;line-height:20px;color:var(--ink);max-height:200px;overflow-y:auto}
+.box .r{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:12px;height:28px;font-size:12px;cursor:pointer}
+.opt input{pointer-events:auto}
+.step{display:flex;gap:12px;align-items:baseline;margin:8px 0;font-size:13px;color:var(--ink2)}
+.step .m{width:16px;flex:none;text-align:center}
+.step .x{margin-left:auto;font-size:12px}
+.step.now{color:var(--s1)} .step.done{color:var(--ink)} .step.done .m{color:var(--good)} .step.fail{color:var(--crit)}
+.hint{margin:-4px 0 8px 28px;font-size:13px;line-height:20px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink)}
+
+/* ---- RXVANE look: borderless glass buttons, tinted accent and red actions, glass cards, glass top bar ---- */
+button{border:none;background:var(--gl-btn);box-shadow:inset 0 1px 0 var(--gl-hi)}
+button:hover:not(:disabled){filter:brightness(1.15);background:var(--gl-btn)}
+button.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 22%,transparent),color-mix(in srgb,var(--s1) 10%,transparent));color:var(--s1)}
+button.del,button.pri.danger{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+select{border:none;background:var(--gl-field);box-shadow:inset 0 1px 0 var(--gl-hi);border-radius:10px}
+.top{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;background:var(--gl-panel);
+  background-image:linear-gradient(180deg,var(--gl-top),transparent);border-bottom:1px solid var(--gl-edge);box-shadow:0 6px 20px var(--gl-shadow)}
+.top .app{font-size:14px;letter-spacing:.06em;color:var(--ink)}
+.top .ver{font-size:12px;color:var(--ink2)}
+body{display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;height:auto}
+.glass{border-radius:16px;border:1px solid var(--gl-edge);background:linear-gradient(180deg,var(--gl-card1),var(--gl-card2));
+  box-shadow:0 8px 24px var(--gl-shadow),inset 0 1px 0 var(--gl-hi)}
+.devname{color:var(--yellow)}
+.row .v{color:var(--s1)} .row .v.warn{color:var(--orange)} .row .v.good{color:var(--good)} .row .v.bad{color:var(--red)}
+.sep{background:var(--gl-edge)}
+.bat{background:var(--gl-track)}
+.cnt{border:none;background:var(--gl-field);box-shadow:inset 0 1px 0 var(--gl-hi);color:var(--s1)}
+.path{height:32px;line-height:32px;padding:0 12px;border-radius:10px;background:var(--gl-field);box-shadow:inset 0 1px 0 var(--gl-hi);max-width:420px}
+th{background:linear-gradient(var(--gl-card1),var(--gl-card1)),var(--surface)}
+tbody tr:nth-child(odd) td{background:var(--gl-stripe)}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:color-mix(in srgb,var(--s1) 14%,transparent)}
+tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border-radius:0 8px 8px 0}
+.foot{border-top:1px solid var(--gl-edge)}
+.prog{background:var(--gl-track)}
+.ovl{background:rgba(9,10,15,.7);backdrop-filter:blur(8px)}
+.box{border-radius:16px;border:1px solid var(--gl-edge);background:linear-gradient(180deg,var(--gl-card1),var(--gl-card2)),var(--surface);
+  box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 1px 0 var(--gl-hi)}
+/* every button in a group is the same width, and never changes width when its count appears */
+.foot button,.box .r button{width:140px;padding:0}
+.side .acts button{width:160px;padding:0}
+.cmd button{width:96px;padding:0}
+.cmd .title,.cmd .cnt{white-space:nowrap;flex:none}
+</style>
+</head>
+<body>
+<div class="top"><span class="app">TINYSA UPDATER</span><span class="spacer"></span><span class="ver" id="ver"></span></div>
+<div class="wrap">
+  <div class="side glass">
+    <div>
+      <div class="k"><span class="dot" id="dot"></span><span id="conn">NOT CONNECTED</span></div>
+      <div class="devname" id="model">--</div>
+      <div class="sub" id="zs"></div>
+    </div>
+    <select id="port" hidden></select>
+    <div class="sep"></div>
+    <div class="row"><span class="k">INSTALLED FIRMWARE</span><span class="v" id="installed">--</span></div>
+    <div class="row"><span class="k">LATEST FIRMWARE</span><span class="v" id="latest">--</span></div>
+    <div class="row"><span class="k">BATTERY</span><span class="v" id="battery">--</span></div>
+    <div class="bat"><div id="batbar"></div></div>
+    <div class="sep"></div>
+    <div class="acts">
+      <button id="bUpdate">UPDATE FIRMWARE</button>
+      <button id="bCheck">CHECK AGAIN</button>
+      <button id="bConnect">CONNECT</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="acts"><button class="del" id="bReset">FACTORY RESET</button></div>
+  </div>
+  <div class="main glass">
+    <div class="cmd">
+      <span class="title">SD CARD</span><span class="cnt" id="count">0 FILES</span>
+      <span class="spacer"></span>
+      <button id="bCopySel">COPY</button>
+      <button id="bCopyAll">COPY ALL</button>
+      <button id="bDelete" class="del">DELETE</button>
+      <button id="bRefresh">REFRESH</button>
+    </div>
+    <div class="tbl" id="tbl">
+      <table>
+        <colgroup><col class="c-box"><col class="c-name"><col class="c-type"><col class="c-size"></colgroup>
+        <thead><tr><th></th><th class="name">FILE</th><th>TYPE</th><th>SIZE</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+    <div class="foot">
+      <span class="k">SAVE TO</span><span class="path" id="folder" title=""></span>
+      <span class="spacer"></span>
+      <button id="bFolder">CHANGE FOLDER</button>
+      <button id="bOpen">OPEN FOLDER</button>
+    </div>
+    <div class="prog" id="progw"><div id="prog"></div></div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+<div class="ovl" id="confirm"><div class="box">
+  <div class="h" id="cTitle">INSTALL</div>
+  <div class="p">KEEP THE TINYSA PLUGGED IN UNTIL THIS WINDOW SAYS DONE. SETTINGS AND CALIBRATION ARE KEPT.</div>
+  <div class="r"><button id="cNo">CANCEL</button><button class="pri" id="cYes">INSTALL</button></div>
+</div></div>
+<div class="ovl" id="delbox"><div class="box">
+  <div class="h" id="dTitle">DELETE</div>
+  <div class="p names" id="dNames"></div>
+  <div class="p">THEY CAN'T BE RECOVERED. COPY THEM TO THE PC FIRST IF YOU NEED THEM.</div>
+  <div class="r"><button id="dNo">CANCEL</button><button class="pri danger" id="dYes">DELETE</button></div>
+</div></div>
+<div class="ovl" id="resetbox"><div class="box">
+  <div class="h">RESET THE TINYSA TO FACTORY DEFAULTS?</div>
+  <div class="p">SETTINGS AND THE STARTUP PRESET GO BACK TO HOW THE TINYSA SHIPPED.</div>
+  <div class="p">FACTORY CALIBRATION AND FIRMWARE ARE NEVER TOUCHED.</div>
+  <label class="opt" style="margin-top:16px"><input type="checkbox" id="rPresets"> ALSO RESET STORED PRESETS 1-4</label>
+  <label class="opt"><input type="checkbox" id="rFiles"> ALSO DELETE EVERY FILE ON THE SD CARD</label>
+  <div class="r"><button id="rNo">CANCEL</button><button class="pri danger" id="rYes">RESET</button></div>
+</div></div>
+<div class="ovl" id="onetime"><div class="box">
+  <div class="h" id="oTitle">ONE-TIME UPDATE</div>
+  <div id="oSteps"></div>
+  <div class="r"><button id="oCancel">CANCEL</button></div>
+</div></div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const api = () => (window.pywebview && window.pywebview.api) || null;
+  const picked = new Set();
+  let S = null, last = '', mode = 'confirm';
+
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  function call(name, ...a) { const p = api(); return p ? p[name](...a) : Promise.resolve(null); }
+
+  function setText(id, t, cls) { const e = $(id); e.textContent = t || '--'; if (cls !== undefined) e.className = 'v ' + cls; }
+
+  function draw(s) {
+    S = s;
+    $('ver').textContent = s.version;
+    const idle = !s.busy;
+    $('dot').className = 'dot ' + (s.connected ? 'on' : 'off');
+    $('conn').textContent = s.connected ? 'CONNECTED  ' + s.port : 'NOT CONNECTED';
+    const m = s.connected ? s.model.split(' ') : [];
+    setText('model', m.length ? 'TINYSA ' + m[0] : '');
+    $('zs').textContent = m.slice(1).join(' ');
+    setText('installed', s.installed);
+    setText('latest', s.latest, s.newer ? 'warn' : (s.latest && s.connected ? 'good' : ''));
+    setText('battery', s.battery, s.battery_low ? 'bad' : '');
+    $('batbar').style.width = Math.round((s.battery_pct || 0) * 100) + '%';
+    $('batbar').className = s.battery_low ? 'low' : '';
+    const port = $('port');
+    port.hidden = s.connected || s.ports.length < 2;
+    if (!port.hidden && port.options.length !== s.ports.length)
+      port.innerHTML = s.ports.map(p => '<option>' + esc(p) + '</option>').join('');
+    $('bConnect').textContent = s.connected ? 'RECONNECT' : 'CONNECT';
+    $('bReset').disabled = !idle || !s.connected;
+    $('bConnect').disabled = !idle;
+    $('bCheck').disabled = !idle;
+    $('bUpdate').disabled = !idle || !s.connected;
+    $('bUpdate').className = 'full' + (s.newer && idle ? ' pri' : '');
+    $('bRefresh').disabled = !idle || !s.connected;
+    $('folder').textContent = '\u200E' + s.folder + '\u200E'; $('folder').title = s.folder;
+
+    const names = new Set(s.files.map(f => f.name));
+    for (const n of [...picked]) if (!names.has(n)) picked.delete(n);
+    const copyable = s.files.filter(f => f.copy).length;
+    $('count').textContent = copyable + (copyable === 1 ? ' FILE' : ' FILES') + (picked.size ? ' \u00B7 ' + picked.size + ' SELECTED' : '');
+    $('rows').innerHTML = s.files.map((f, i) =>
+      '<tr data-i="' + i + '" class="' + (f.copy ? (picked.has(f.name) ? 'sel' : '') : 'folder') + '">' +
+      '<td>' + (f.copy ? '<input type="checkbox"' + (picked.has(f.name) ? ' checked' : '') + '>' : '') + '</td>' +
+      '<td class="name" title="' + esc(f.name) + '">' + esc(f.name) + '</td><td>' + esc(f.type) + '</td><td>' + esc(f.size) + '</td></tr>').join('');
+    fitNameColumn();
+    $('empty').hidden = s.files.length > 0 || !s.connected;
+    $('empty').textContent = s.files_msg;
+    $('bCopySel').textContent = 'COPY';
+    $('bCopySel').disabled = !idle || !s.connected || !picked.size;
+    $('bCopyAll').disabled = !idle || !s.connected || !copyable;
+    $('bDelete').textContent = 'DELETE';
+    $('bDelete').disabled = !idle || !s.connected || !picked.size;
+    $('prog').style.width = Math.round(s.progress * 100) + '%';
+    $('progw').classList.toggle('on', !!s.busy);
+    $('status').textContent = s.status;
+    $('status').className = 'status' + (s.error ? ' err' : '');
+    const ot = s.onetime;
+    $('onetime').classList.toggle('show', !!ot);
+    if (ot) {
+      const mark = {todo: '\u25CB', now: '\u25CF', done: '\u2713', fail: '\u2715'};
+      $('oTitle').textContent = ot.title;
+      $('oSteps').innerHTML = ot.steps.map(st =>
+        '<div class="step ' + st.state + '"><span class="m">' + mark[st.state] + '</span><span>' + esc(st.label) + '</span>' +
+        '<span class="x">' + esc(st.extra) + '</span></div>' +
+        (st.state === 'now' && st.hint ? '<div class="hint">' + esc(st.hint) + '</div>' : '')).join('');
+      const installing = ot.steps[4].state === 'now';
+      $('oCancel').textContent = (ot.done || ot.failed || !s.busy) ? 'CLOSE' : 'CANCEL';
+      $('oCancel').disabled = installing;
+    }
+  }
+
+  // The FILE column is as wide as its longest name (never cut off), at least 240 px, never wider than the card.
+  function fitNameColumn() {
+    const col = document.querySelector('col.c-name'), tbl = $('tbl'), table = document.querySelector('table');
+    col.style.width = '240px';                    // measure from the narrowest width, so a redraw never grows it
+    table.style.width = (36 + 240 + 150 + 120) + 'px';
+    let widest = 0;
+    for (const td of document.querySelectorAll('#rows td.name')) widest = Math.max(widest, td.scrollWidth);
+    const room = tbl.clientWidth - 36 - 150 - 120;
+    const w = Math.round(Math.min(room, Math.max(240, widest + 8)));
+    col.style.width = w + 'px';
+    table.style.width = (36 + w + 150 + 120) + 'px';
+  }
+
+  async function poll() {
+    try {
+      const s = await call('state');
+      if (s) { const j = JSON.stringify(s) + [...picked].join('|'); if (j !== last) { last = j; draw(s); } }
+    } catch (e) {}
+    setTimeout(poll, 250);
+  }
+  const redraw = () => { if (S) { last = ''; draw(S); } };
+
+  // A click anywhere on the row ticks it: a touchpad click that moves a little still lands on the row.
+  $('rows').addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if (!tr || !S) return;
+    const f = S.files[+tr.dataset.i]; if (!f || !f.copy) return;
+    picked.has(f.name) ? picked.delete(f.name) : picked.add(f.name);
+    redraw();
+  });
+  $('bConnect').onclick = () => call('connect', S && S.ports.length > 1 ? $('port').value : '');
+  $('bCheck').onclick = () => call('check');
+  $('bRefresh').onclick = () => call('refresh');
+  $('bFolder').onclick = () => call('change_folder');
+  $('bOpen').onclick = () => call('open_folder');
+  $('bCopySel').onclick = () => call('copy', [...picked]);
+  $('bCopyAll').onclick = () => call('copy', S.files.filter(f => f.copy).map(f => f.name));
+  $('bUpdate').onclick = async () => {
+    const t = await call('update_target');
+    if (t && (t.action === 'confirm' || t.action === 'onetime')) {
+      mode = t.action;
+      $('cTitle').textContent = (t.action === 'onetime' ? 'ONE-TIME UPDATE TO ' : 'INSTALL ') + t.version + (t.action === 'onetime' ? '?' : ' ON THE TINYSA?');
+      $('cYes').textContent = t.action === 'onetime' ? 'START' : 'INSTALL';
+      $('confirm').classList.add('show');
+    }
+  };
+  $('bDelete').onclick = () => {
+    const names = [...picked];
+    if (!names.length) return;
+    $('dTitle').textContent = 'DELETE ' + names.length + (names.length === 1 ? ' FILE' : ' FILES') + ' FROM THE SD CARD?';
+    $('dNames').innerHTML = names.map(n => esc(n)).join('<br>');
+    $('delbox').classList.add('show');
+  };
+  $('dNo').onclick = () => $('delbox').classList.remove('show');
+  $('dYes').onclick = () => { $('delbox').classList.remove('show'); const n = [...picked]; picked.clear(); call('delete', n); };
+  $('bReset').onclick = () => { $('rPresets').checked = false; $('rFiles').checked = false; $('resetbox').classList.add('show'); };
+  $('rNo').onclick = () => $('resetbox').classList.remove('show');
+  $('rYes').onclick = () => { $('resetbox').classList.remove('show'); call('reset', $('rPresets').checked, $('rFiles').checked); };
+  $('cNo').onclick = () => $('confirm').classList.remove('show');
+  $('cYes').onclick = () => { $('confirm').classList.remove('show'); call(mode === 'onetime' ? 'one_time_update' : 'update'); };
+  $('oCancel').onclick = () => call('cancel_one_time');
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  if (api()) poll(); else window.addEventListener('pywebviewready', poll);
+})();
+</script>
+</body>
+</html>

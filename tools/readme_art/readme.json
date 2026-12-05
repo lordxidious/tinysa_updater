@@ -1,0 +1,497 @@
+{
+ "name": "tinySA Updater",
+ "a1": "#1de9b6",
+ "a2": "#4aa3ff",
+ "a3": "#8b5cf6",
+ "appicon": "docs/assets/icon.svg",
+ "hero": {
+  "headline": [
+   "Update it.",
+   "Set it up."
+  ],
+  "sub": "Firmware updates, SD card files and first-use setup for the tinySA Ultra and Ultra+, from one window on your PC. It finds the tinySA by itself and does every step for you.",
+  "pills": [
+   "Windows"
+  ],
+  "shot": "docs/shots/app.png",
+  "shot_title": "tinySA Updater",
+  "systems": [
+   [
+    "Windows",
+    "desktop"
+   ]
+  ]
+ },
+ "features": {
+  "eyebrow": "Features",
+  "title": "Everything the tinySA needs, in one window",
+  "sub": "From an old firmware brought up to date to the files on its SD card.",
+  "big": {
+   "icon": "download",
+   "title": "Firmware update",
+   "text": "Checks the installed firmware against the newest release, downloads it, checks it and installs it over USB through the tinySA's own SD card update. Settings and calibration are kept.",
+   "shot": "docs/shots/update.png",
+   "crop": [
+    0,
+    0,
+    1200,
+    660
+   ]
+  },
+  "side": [
+   {
+    "icon": "bolt",
+    "title": "One-time update",
+    "text": "Firmware older than v1.4-252 is brought up to date once over USB DFU, with dfu-util and Zadig built in."
+   },
+   {
+    "icon": "folder",
+    "title": "SD card files",
+    "text": "Lists the files on the tinySA's SD card, copies them to your PC and deletes them."
+   }
+  ],
+  "row": [
+   {
+    "icon": "gear",
+    "title": "Factory reset",
+    "text": "Settings and the startup preset go back to how the tinySA shipped. Calibration is never touched."
+   },
+   {
+    "icon": "info",
+    "title": "At a glance",
+    "text": "Model, installed and newest firmware, battery voltage and level."
+   },
+   {
+    "icon": "usb",
+    "title": "Plug and go",
+    "text": "Finds the tinySA when it is plugged in and sees when it is unplugged."
+   }
+  ]
+ },
+ "steps": {
+  "eyebrow": "Get started",
+  "title": "Up and running in three steps",
+  "items": [
+   [
+    "Get the app",
+    "Download it from Releases, or double-click setup.bat to build and install it."
+   ],
+   [
+    "Plug in the tinySA",
+    "Turn it on and connect it with a USB-C data cable."
+   ],
+   [
+    "Update",
+    "Press UPDATE FIRMWARE. The app does the rest and says when it is done."
+   ]
+  ]
+ },
+ "showcase": {
+  "eyebrow": "Builder",
+  "title": [
+   "One builder,",
+   "one double-click"
+  ],
+  "chrome": false,
+  "text": "setup.bat installs Python if needed, runs the tests, builds the app and puts it on your desktop.",
+  "bullets": [
+   "Builds the Windows app",
+   "Runs the app from source",
+   "Runs the lint, unit and e2e tests",
+   "Checks and installs the requirements"
+  ],
+  "shot": "docs/shots/builder.png",
+  "shot_title": "build.bat"
+ },
+ "matrices": [
+  {
+   "eyebrow": "Hardware",
+   "title": "Supported tinySA models",
+   "cols": [],
+   "first": 560,
+   "rows": []
+  }
+ ],
+ "radio_cols": [
+  "MODEL",
+  "HARDWARE",
+  "RANGE",
+  "NORMAL",
+  "FIRMWARE",
+  "SD CARD",
+  "RESET"
+ ],
+ "radio_fr": [
+  0.28,
+  0.14,
+  0.22,
+  0.12,
+  0.08,
+  0.08,
+  0.08
+ ],
+ "radio_icon": "spectrum",
+ "radio_rows": [
+  [
+   "TINYSA ULTRA ZS405",
+   "V0.4.5.1",
+   "0.1 MHz - 5.3 GHz",
+   "800 MHz",
+   1,
+   1,
+   1
+  ],
+  [
+   "TINYSA ULTRA+ ZS406",
+   "V0.4.6",
+   "0.1 MHz - 5.3 GHz",
+   "900 MHz",
+   1,
+   1,
+   1
+  ],
+  [
+   "TINYSA ULTRA+ ZS407",
+   "V0.5.4",
+   "0.1 MHz - 7.3 GHz",
+   "900 MHz",
+   1,
+   1,
+   1
+  ]
+ ],
+ "status": {
+  "eyebrow": "Quality",
+  "title": "Test results",
+  "items": [
+   [
+    "37",
+    "Tests passing",
+    "Unit and end-to-end tests against a simulated tinySA, plus a lint check"
+   ],
+   [
+    "1",
+    "tinySA updated for real",
+    "A ZS407 on v1.4-200 brought to v1.4-345 with the one-time update on Windows 11"
+   ],
+   [
+    "3",
+    "Still to confirm",
+    "An SD card update, a file copy and a factory reset on a real tinySA"
+   ]
+  ]
+ },
+ "docs": {
+  "eyebrow": "Documentation",
+  "title": "Guides",
+  "items": [
+   [
+    "install",
+    "download",
+    "Install",
+    "Downloads, what it needs, and the first run"
+   ],
+   [
+    "features",
+    "app",
+    "Features",
+    "The update, the SD card, the reset and what each screen shows"
+   ],
+   [
+    "building",
+    "build",
+    "Building",
+    "setup.bat, the builder menu and what it needs"
+   ],
+   [
+    "reference",
+    "book",
+    "Reference",
+    "Where files go and the project layout"
+   ],
+   [
+    "testing",
+    "test",
+    "Testing",
+    "What has been proven, on what hardware"
+   ],
+   [
+    "roadmap",
+    "roadmap",
+    "Roadmap",
+    "What is built, what is next, and every version's changes"
+   ],
+   [
+    "thirdparty",
+    "package",
+    "Third-party files",
+    "Every bundled file with its SHA-256 and license"
+   ],
+   [
+    "acknowledgments",
+    "info",
+    "Acknowledgments",
+    "The projects this app is built on"
+   ]
+  ]
+ },
+ "footer": {
+  "tagline": "Update it. Set it up.",
+  "license": "GPL-3.0",
+  "credit": "Copyright © 2026 David Fisk and contributors  ·  Windows"
+ },
+ "buttons": [
+  [
+   "download",
+   "Download",
+   true
+  ],
+  [
+   "docs",
+   "Read the docs",
+   false
+  ],
+  [
+   "build",
+   "Build from source",
+   false
+  ]
+ ],
+ "pages": [
+  [
+   "install",
+   "Install"
+  ],
+  [
+   "features",
+   "Features"
+  ],
+  [
+   "building",
+   "Building"
+  ],
+  [
+   "reference",
+   "Reference"
+  ],
+  [
+   "testing",
+   "Testing"
+  ],
+  [
+   "troubleshooting",
+   "Troubleshooting"
+  ],
+  [
+   "acknowledgments",
+   "Acknowledgments"
+  ]
+ ],
+ "contributors": {
+  "eyebrow": "Community",
+  "title": "Contributors",
+  "people": [
+   [
+    "LX",
+    "lordxidious",
+    "Owner",
+    "Every change in this repository was made or accepted by him."
+   ]
+  ]
+ },
+ "acks": {
+  "eyebrow": "Acknowledgments",
+  "title": "Built on open source",
+  "sub": "tinySA Updater stands on the work of these projects and their authors. Thank you.",
+  "items": [
+   [
+    "tinySA firmware",
+    "The firmware it installs"
+   ],
+   [
+    "dfu-util",
+    "The one-time update"
+   ],
+   [
+    "Zadig",
+    "The DFU driver"
+   ],
+   [
+    "pywebview",
+    "The window"
+   ],
+   [
+    "pySerial",
+    "USB serial"
+   ],
+   [
+    "PyInstaller",
+    "The Windows app"
+   ]
+  ],
+  "more": "Every project, with its authors  →",
+  "groups": [
+   [
+    "spectrum",
+    "tinySA",
+    [
+     "tinySA firmware"
+    ]
+   ],
+   [
+    "usb",
+    "One-time update",
+    [
+     "dfu-util",
+     "libusb",
+     "Zadig",
+     "libwdi"
+    ]
+   ],
+   [
+    "package",
+    "App, build and tests",
+    [
+     "Python",
+     "pywebview",
+     "pySerial",
+     "PyInstaller",
+     "pytest",
+     "Playwright",
+     "Ruff"
+    ]
+   ]
+  ]
+ },
+ "version_file": "tinysa_updater/__init__.py",
+ "version_regex": "^APP_VERSION = \"([0-9.]+)\"",
+ "meta": {
+  "python": "3.15"
+ },
+ "readme_order": [
+  [
+   "features",
+   "Features: firmware update, one-time update, SD card files, factory reset, model, firmware and battery at a glance, plug and go",
+   "docs/FEATURES.md"
+  ],
+  [
+   "steps",
+   "Up and running in three steps: get the app, plug in the tinySA, update",
+   "docs/INSTALL.md"
+  ],
+  [
+   "showcase",
+   "One builder, one double-click: builds the Windows app, runs from source, runs the tests, checks and installs the requirements",
+   "docs/BUILDING.md"
+  ],
+  [
+   "hardware",
+   "Supported tinySA models: Ultra ZS405, Ultra+ ZS406 and Ultra+ ZS407, each with firmware update, SD card and reset",
+   "docs/INSTALL.md"
+  ],
+  [
+   "status",
+   "Test results: 37 tests passing, one tinySA updated for real, three things still to confirm on real hardware",
+   "docs/TESTING.md"
+  ],
+  [
+   "DOCS",
+   "",
+   ""
+  ],
+  [
+   "contributors",
+   "Contributors: lordxidious, owner",
+   "../../graphs/contributors"
+  ],
+  [
+   "acknowledgments",
+   "Built on open source: the tinySA firmware, dfu-util, libusb, Zadig, libwdi, Python, pywebview, pySerial, PyInstaller, pytest, Playwright and Ruff",
+   "docs/ACKNOWLEDGMENTS.md"
+  ]
+ ],
+ "doc_links": {
+  "install": "docs/INSTALL.md",
+  "features": "docs/FEATURES.md",
+  "building": "docs/BUILDING.md",
+  "reference": "docs/REFERENCE.md",
+  "testing": "docs/TESTING.md",
+  "roadmap": "docs/ROADMAP.md",
+  "thirdparty": "docs/THIRD_PARTY.md",
+  "acknowledgments": "docs/ACKNOWLEDGMENTS.md"
+ },
+ "reference": {
+  "tree": {
+   "title": "Project Layout",
+   "lead": "Where everything lives in this repository.",
+   "desc_x": 470,
+   "rows": [
+    [
+     0,
+     "tinysa_updater/",
+     "The program, one small module per job"
+    ],
+    [
+     1,
+     "link.py",
+     "Talks to the tinySA's USB serial console"
+    ],
+    [
+     1,
+     "device.py",
+     "Version, battery, SD card, update and reset commands"
+    ],
+    [
+     1,
+     "firmware.py",
+     "Finds, downloads and checks the newest firmware"
+    ],
+    [
+     1,
+     "jobs.py",
+     "The update and copy steps, in order"
+    ],
+    [
+     1,
+     "dfu.py",
+     "The one-time update with dfu-util and Zadig"
+    ],
+    [
+     1,
+     "bundled/",
+     "dfu-util, Zadig and their licenses"
+    ],
+    [
+     1,
+     "ui/",
+     "The window, its page and the controller behind it"
+    ],
+    [
+     0,
+     "tools/",
+     "The app recipe, the builder menu and the README drawings"
+    ],
+    [
+     0,
+     "tests/",
+     "Unit tests, end-to-end tests and the simulated tinySA"
+    ],
+    [
+     0,
+     "docs/",
+     "The guides, roadmap, third-party list and screenshots"
+    ],
+    [
+     0,
+     "setup.bat",
+     "Builds and installs the app in one double-click"
+    ],
+    [
+     0,
+     "build.bat",
+     "The builder menu"
+    ]
+   ]
+  }
+ }
+}
