@@ -26,7 +26,7 @@ What each part of the window does.
 
 Firmware older than v1.4-252 cannot update through the SD card. The app then runs a one-time update over USB DFU in six steps: the firmware is downloaded and checked, the update tools are made ready, the tinySA is started in update mode with the jog wheel held in, the USB driver is installed once with Zadig, the firmware is installed with dfu-util, and the tinySA restarts and is checked.
 
-## Top Bar
+## Under Factory Reset
 
 - **TINYSA UPDATER 1.0.7** opens this project's page on GitHub.
 - **LICENSES** lists every part in the app with its version and license, and shows the full license text of the one picked.

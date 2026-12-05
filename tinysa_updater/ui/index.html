@@ -138,10 +138,13 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .side .acts button{width:160px;padding:0}
 .cmd button{width:96px;padding:0}
 .cmd .title,.cmd .cnt{white-space:nowrap;flex:none}
-/* top bar links: the project page and the LICENSES window */
-.top .links{display:flex;gap:16px;align-items:center}
-.top a{font-size:12px;color:var(--s1);text-decoration:none;cursor:pointer}
-.top a:hover{text-decoration:underline}
+/* under FACTORY RESET: the project page and the LICENSES window */
+.side .links{display:flex;gap:16px;justify-content:center;align-items:center;height:16px;flex:none}
+.side>*{flex-shrink:0}
+.side{gap:8px}
+.side .acts{gap:6px}
+.side .links a{font-size:11px;color:var(--s1);text-decoration:none;cursor:pointer}
+.side .links a:hover{text-decoration:underline}
 /* PRESETS */
 #presetbox .box{width:780px}
 .pt{width:100%;border-spacing:0 6px}
@@ -180,7 +183,6 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 </style>
 </head>
 <body>
-<div class="top"><span class="app">TINYSA UPDATER</span><span class="spacer"></span><span class="links"><a id="ver" href="#" title="https://github.com/lordxidious/tinysa_updater"></a><a id="licLink" href="#">LICENSES</a></span></div>
 <div class="wrap">
   <div class="side glass">
     <div>
@@ -199,12 +201,17 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       <button id="bUpdate">UPDATE FIRMWARE</button>
       <button id="bCheck">CHECK AGAIN</button>
       <button id="bConnect">CONNECT</button>
+    </div>
+    <div class="sep"></div>
+    <div class="acts">
       <button id="bClock">SET CLOCK</button>
       <button id="bTouch">CALIBRATE TOUCH</button>
       <button id="bPresets">PRESETS</button>
     </div>
-    <span class="spacer"></span>
+    <div class="sep"></div>
     <div class="acts"><button class="del" id="bReset">FACTORY RESET</button></div>
+    <span class="spacer"></span>
+    <div class="links"><a id="ver" href="#" title="https://github.com/lordxidious/tinysa_updater"></a><a id="licLink" href="#">LICENSES</a></div>
   </div>
   <div class="main glass">
     <div class="cmd">

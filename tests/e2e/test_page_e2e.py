@@ -113,6 +113,11 @@ def test_connect_copy_update(browser, world, tmp_path):
     assert len(bar) == 4 and len(set(bar)) == 1, bar
     side = page.eval_on_selector_all(".side .acts button", widths)
     assert len(side) == 7 and len(set(side)) == 1, side
+    squeezed = page.eval_on_selector_all(".side .sep, .side .bat",
+                                         "els => els.filter(e => e.getBoundingClientRect().height < 1).length")
+    assert squeezed == 0                                         # every divider and the battery bar still show
+    assert page.evaluate("document.querySelector('.side .links').getBoundingClientRect().bottom <= "
+                         "document.querySelector('.side').getBoundingClientRect().bottom - 16")   # inside the panel
     for sel in ("#bCopySel", "#bCopyAll", "#bDelete", "#bRefresh", "#bUpdate", "#bCheck", "#bConnect", "#bClock", "#bTouch",
                 "#bPresets", "#bReset",
                 "#bFolder", "#bOpen"):

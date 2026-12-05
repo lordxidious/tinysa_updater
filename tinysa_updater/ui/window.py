@@ -13,7 +13,9 @@ from tinysa_updater.ui.controller import Controller
 
 PIN = (1200, 660)        # the smallest page every screen shows whole in (tests/e2e/test_page_e2e.py proves it)
 TASKBAR = 48             # room left for the taskbar on a small screen
-WS_OVERLAPPEDWINDOW = 0x00CF0000
+# the window cannot be resized: pywebview's resizable=False gives a FixedSingle form, a caption with no sizing border
+# (winuser.h: WS_CAPTION 0x00C00000, WS_SYSMENU 0x00080000, WS_MINIMIZEBOX 0x00020000)
+WS_FIXED = 0x00C00000 | 0x00080000 | 0x00020000
 WINDOWS_FRAME = (16, 39)  # title bar and borders of a Windows window at 100% scale, if Windows cannot be asked
 
 
@@ -31,7 +33,7 @@ def frame_size() -> tuple[int, int]:
         import ctypes
         from ctypes import wintypes
         r = wintypes.RECT(0, 0, 100, 100)
-        if ctypes.windll.user32.AdjustWindowRectExForDpi(ctypes.byref(r), WS_OVERLAPPEDWINDOW, False, 0, 96):
+        if ctypes.windll.user32.AdjustWindowRectExForDpi(ctypes.byref(r), WS_FIXED, False, 0, 96):
             w, h = (r.right - r.left) - 100, (r.bottom - r.top) - 100
             if 0 <= w <= 64 and 0 <= h <= 128:
                 return (w, h)
@@ -139,7 +141,7 @@ def main() -> None:
     c = Controller()
     where = plan(*screen_size(webview), frame=frame_size())
     win = webview.create_window(f"{APP_NAME} {APP_VERSION}", page_path().as_uri(), js_api=Bridge(c),
-                                background_color="#090a0f", **where)
+                                background_color="#090a0f", resizable=False, **where)
     c.window = win
     try:
         webview.start()
