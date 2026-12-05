@@ -180,11 +180,10 @@ story = [
     ], [2.4 * inch, 4.2 * inch])]),
 
     KeepTogether([Paragraph("6. What Was Proven Where", h2),
-    P("<b>Your Dell (Windows):</b> setup, lint, the unit and e2e tests (the page in Edge), the build, the "
-      "install and shortcut, connecting to your ZS407 and listing its SD card, and the one-time update of your "
-      "ZS407 from v1.4-200 to v1.4-345, confirmed by the app after the restart."),
-    P("<b>Linux workspace only so far:</b> the SD card update, copying, deleting, reset, SET CLOCK, CALIBRATE "
-      "TOUCH and PRESETS, against a simulated tinySA. Each runs on your ZS407 the first time you use it.")]),
+    P("<b>Windows 11 with a real tinySA Ultra+ ZS407:</b> setup, lint, the unit and e2e tests, the build, the "
+      "install and shortcut, the one-time update from v1.4-200 to v1.4-345, the SD card update, copy, delete, "
+      "factory reset, SET CLOCK, CALIBRATE TOUCH and PRESETS."),
+    P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 
 doc = SimpleDocTemplate(str(OUT), pagesize=letter, leftMargin=0.9 * inch, rightMargin=0.9 * inch,

@@ -165,19 +165,19 @@
   "title": "Test results",
   "items": [
    [
-    "47",
-    "Tests passing",
-    "Unit and end-to-end tests against a simulated tinySA, plus a lint check"
+    "2",
+    "Systems proven",
+    "Windows 11 and a real tinySA Ultra+ ZS407"
    ],
    [
     "1",
-    "tinySA updated for real",
-    "A ZS407 on v1.4-200 brought to v1.4-345 with the one-time update on Windows 11"
+    "tinySA tested for real",
+    "A ZS407 on Windows 11, with every feature"
    ],
    [
-    "6",
-    "Still to confirm",
-    "An SD card update, copy, reset, clock, touch calibration and presets on a real tinySA"
+    "47",
+    "Automated tests",
+    "Unit and end-to-end tests, plus a lint check"
    ]
   ]
  },
@@ -391,7 +391,7 @@
   ],
   [
    "status",
-   "Test results: 47 tests passing, one tinySA updated for real, six things still to confirm on real hardware",
+   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 47 automated tests",
    "docs/TESTING.md"
   ],
   [
@@ -1015,19 +1015,9 @@
        "Proven"
       ],
       [
-       "Update through the SD card",
-       "ZS407",
-       "Not yet"
-      ],
-      [
-       "Copy, delete, factory reset",
-       "ZS407",
-       "Not yet"
-      ],
-      [
-       "SET CLOCK, CALIBRATE TOUCH, PRESETS",
-       "ZS407",
-       "Not yet"
+       "Update, SD card, reset, clock, touch, presets",
+       "ZS407, Windows 11",
+       "Proven"
       ],
       [
        "Ultra ZS405, Ultra+ ZS406",
