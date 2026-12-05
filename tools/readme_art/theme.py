@@ -1,5 +1,5 @@
 """Light-mode copies of the README and guide art, so GitHub's light theme shows light pages with no seams."""
-import os, re
+import hashlib, os, re
 MAP = {"#080d14": "#ffffff", "#0a1019": "#eef3f8", "#060a10": "#fbfdff", "#0a1220": "#eef3f8", "#0a1018": "#eef3f8",
        "#121a24": "#e6edf4", "#0f1822": "#e9eff6", "#0b1118": "#eef3f8",
        "#ffffff": "#0c1622", "#1de9b6": "#0a9d7b", "#bfeee0": "#0d6b55", "#bff5e6": "#0d6b55",
@@ -20,4 +20,6 @@ def light(svg):
 def picture(src, disk, attrs):
     """write the light copy of disk (an .svg) and return a <picture> that GitHub shows per theme"""
     lp = disk[:-4] + "-light.svg"; open(lp, "w").write(light(open(disk).read()))
-    return f'<picture><source media="(prefers-color-scheme: light)" srcset="{src[:-4]}-light.svg"><img src="{src}" {attrs}></picture>'
+    v = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()[:10]   # GitHub's image cache shows a new picture at once
+    return (f'<picture><source media="(prefers-color-scheme: light)" srcset="{src[:-4]}-light.svg?v={v(lp)}">'
+            f'<img src="{src}?v={v(disk)}" {attrs}></picture>')
