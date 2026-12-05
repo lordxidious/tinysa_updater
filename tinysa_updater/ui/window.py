@@ -114,6 +114,9 @@ class Bridge:
     def calibrate_touch(self):
         return self._c.calibrate_touch()
 
+    def ultra_on(self):
+        return self._c.ultra_on()
+
     def presets_get(self):
         return self._c.presets_get()
 

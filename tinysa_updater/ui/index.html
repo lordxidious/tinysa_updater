@@ -207,6 +207,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       <button id="bClock">SET CLOCK</button>
       <button id="bTouch">CALIBRATE TOUCH</button>
       <button id="bPresets">PRESETS</button>
+      <button id="bUltra">ULTRA MODE</button>
     </div>
     <div class="sep"></div>
     <div class="acts"><button class="del" id="bReset">FACTORY RESET</button></div>
@@ -275,6 +276,18 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   <div class="r split"><span><button id="pLoad">LOAD FILE</button><button id="pSave">SAVE FILE</button></span>
     <span><button id="pNo">CANCEL</button><button class="pri" id="pYes">WRITE</button></span></div>
 </div></div>
+<div class="ovl" id="ultrabox"><div class="box">
+  <div class="h">TURN ON ULTRA MODE?</div>
+  <div class="p">LEVELS ARE CALIBRATED ONLY UP TO 6 GHz. THE INPUT LIMIT IS 12 GHz (HARMONIC 3).</div>
+  <div class="p">SENSITIVITY DROPS ABOVE 2.5 GHz AND FALLS FAST ABOVE 6 GHz.</div>
+  <div class="p">SPURS AND MIRRORS CAN APPEAR.</div>
+  <div class="p">SHORT, WIDE OR SWEEPING SIGNALS CAN BE MISSED OR READ WRONG.</div>
+  <div class="p">SCANS ARE SLOWER.</div>
+  <div class="p">LO LEAKAGE AT THE RF PORT REACHES -10 dBm AND CAN AFFECT SENSITIVE CIRCUITS.</div>
+  <div class="p">A FIRMWARE UPDATE CAN TURN IT OFF AGAIN.</div>
+  <label class="opt" style="margin-top:16px"><input type="checkbox" id="uOk"> I UNDERSTAND AND ACCEPT THESE LIMITS</label>
+  <div class="r"><button id="uNo">CANCEL</button><button class="pri" id="uYes" disabled>TURN ON</button></div>
+</div></div>
 <div class="ovl" id="licbox"><div class="box">
   <div class="lh"><div class="h">LICENSES</div><button id="licClose">CLOSE</button></div>
   <div class="lic">
@@ -318,7 +331,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       port.innerHTML = s.ports.map(p => '<option>' + esc(p) + '</option>').join('');
     $('bConnect').textContent = s.connected ? 'RECONNECT' : 'CONNECT';
     $('bReset').disabled = !idle || !s.connected;
-    for (const b of ['bClock', 'bTouch', 'bPresets']) $(b).disabled = !idle || !s.connected;
+    for (const b of ['bClock', 'bTouch', 'bPresets', 'bUltra']) $(b).disabled = !idle || !s.connected;
     $('bConnect').disabled = !idle;
     $('bCheck').disabled = !idle;
     $('bUpdate').disabled = !idle || !s.connected;
@@ -441,6 +454,10 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   $('pLoad').onclick = async () => { const r = await call('presets_load_file'); if (r && r.rows) { pFill(r.rows); pSay(''); } else if (r && r.error) pSay(r.error); };
   $('bClock').onclick = () => call('set_clock');
   $('bTouch').onclick = () => call('calibrate_touch');
+  $('bUltra').onclick = () => { $('uOk').checked = false; $('uYes').disabled = true; $('ultrabox').classList.add('show'); };
+  $('uOk').onchange = () => { $('uYes').disabled = !$('uOk').checked; };
+  $('uNo').onclick = () => $('ultrabox').classList.remove('show');
+  $('uYes').onclick = () => { $('ultrabox').classList.remove('show'); call('ultra_on'); };
 
   // ---- the project page and the LICENSES window ----
   let lic = null;

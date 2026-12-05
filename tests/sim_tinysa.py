@@ -32,6 +32,7 @@ class SimTinySA:
         self.touch_taps = True             # False: nobody taps the screen
         self.touch_done = False
         self.config_saved = 0
+        self.has_ultra = True              # False: firmware without the ultra command
 
     # ---- commands ----------------------------------------------------------------------
 
@@ -46,9 +47,11 @@ class SimTinySA:
             return b"ch> "
         cmd, a = args[0], args[1:]
         known = {"version", "vbat", "sd_list", "sd_read", "sd_delete", "info", "recall", "save",
-                 "time", "touchcal", "saveconfig", "sweep", "rbw", "attenuate", "lna"}
+                 "time", "touchcal", "saveconfig", "sweep", "rbw", "attenuate", "lna", "ultra"}
         if self.sd_update:
             known |= {"usbdisk", "fwupdate"}
+        if cmd == "ultra" and not self.has_ultra:
+            known.discard("ultra")
         if cmd not in known:
             return f"{cmd}?\r\nch> ".encode()
         disk_ok = {"version", "usbdisk", "info"}
@@ -100,6 +103,12 @@ class SimTinySA:
             return None                     # waits for the taps: no prompt comes back
         self.touch_done = True
         return b"first touch upper left, then lower right...done\r\ntouch cal params: 410 520 3300 3320 \r\nch> "
+
+    def c_ultra(self, a):
+        if not a or a[0] not in ("off", "on"):
+            return b"usage: ultra off|on|auto|start|harm {freq}\r\nch> "
+        self.max_hz = 7_300_000_000 if a[0] == "on" else 900_000_000     # sa_cmd.c: update_min_max_freq
+        return b"ch> "
 
     def c_saveconfig(self, a):
         self.config_saved += 1

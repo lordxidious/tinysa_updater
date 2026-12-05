@@ -54,7 +54,7 @@
    {
     "icon": "gear",
     "title": "First-use setup",
-    "text": "Sets the clock, calibrates the touch screen and writes presets. Factory reset never touches calibration."
+    "text": "Sets the clock, calibrates the touch screen, writes presets and turns on Ultra mode. Factory reset never touches calibration."
    },
    {
     "icon": "info",
@@ -391,7 +391,7 @@
   ],
   [
    "status",
-   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 47 automated tests",
+   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 50 automated tests",
    "docs/TESTING.md"
   ],
   [
@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.7.exe",
+      "file": "tinySA Updater 1.0.8.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -664,13 +664,24 @@
       "badge": "right"
      },
      {
+      "name": "ULTRA MODE",
+      "text": "Turns on Ultra mode after its limits are accepted.",
+      "box": [
+       0.0633,
+       0.7506,
+       0.1967,
+       0.7991
+      ],
+      "badge": "right"
+     },
+     {
       "name": "FACTORY RESET",
       "text": "Back to how the tinySA shipped. Calibration is never touched.",
       "box": [
        0.0633,
-       0.7794,
+       0.837,
        0.1967,
-       0.8279
+       0.8854
       ],
       "badge": "right"
      },
@@ -678,12 +689,12 @@
       "name": "LINK AND LICENSES",
       "text": "This project on GitHub, and every part with its license.",
       "box": [
-       0.0308,
+       0.0442,
        0.9197,
-       0.2292,
+       0.2167,
        0.9439
       ],
-      "badge": "above"
+      "badge": "right"
      },
      {
       "name": "SD CARD",
@@ -881,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.7.exe"
+    "result": "tinySA Updater 1.0.8.exe"
    }
   ]
  },
@@ -975,7 +986,7 @@
     "cards": [
      {
       "icon": "test",
-      "name": "47 TESTS",
+      "name": "50 TESTS",
       "text": "29 unit and 18 end-to-end tests against a simulated tinySA."
      },
      {
@@ -1124,7 +1135,7 @@
      "rows": [
       [
        "PRESET 4 STOP LIMITED TO 900 MHZ",
-       "Turn on Ultra mode on the tinySA, then write again."
+       "Press ULTRA MODE, then write again."
       ],
       [
        "The touch calibration did not finish",

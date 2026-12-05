@@ -550,6 +550,21 @@ class Controller:
 
         return self._run("Calibrating the touch screen", work, done)
 
+    def ultra_on(self) -> bool:
+        """Ultra mode on and saved on the tinySA, after the person accepted the limits in the window."""
+        if not (self.session and self.session.tinysa):
+            return False
+
+        def work(log, progress):
+            self.session.tinysa.ultra_on()
+
+        def done(_r):
+            with self.lock:
+                self.progress = 1.0
+            self._say("Ultra mode is on and saved on the tinySA.")
+
+        return self._run("Turning on Ultra mode", work, done)
+
     def presets_get(self) -> list[dict]:
         """The set last written or saved, or the starting set."""
         try:

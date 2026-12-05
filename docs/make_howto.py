@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.7 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.8 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.7. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.8. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -91,7 +91,7 @@ story = [
     P("<b>SD Card.</b> Lists the files on the tinySA's SD card and copies the ones you tick to a folder on the "
       "PC. An older copy is never overwritten: a second copy gets _1, _2 and so on. DELETE removes "
       "ticked files from the card after you confirm."),
-    P("<b>First-Use Setup.</b> SET CLOCK, CALIBRATE TOUCH and PRESETS get a new tinySA ready, and FACTORY RESET "
+    P("<b>First-Use Setup.</b> SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE get a new tinySA ready, and FACTORY RESET "
       "puts it back to how it shipped."),
 
     Paragraph("2. Install Or Rebuild", h2),
@@ -145,9 +145,15 @@ story = [
                          "Fill in START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4. "
                          "Frequencies take Hz, kHz, MHz or GHz. RBW is AUTO or 0.2 to 850 kHz. ATTEN is AUTO or 0 to 31 dB.",
                          "Press <b>WRITE</b>. SAVE FILE and LOAD FILE keep a set on the PC.",
-                         "If the window says <b>STOP LIMITED TO 900 MHZ</b>, turn on Ultra mode on the tinySA, "
+                         "If the window says <b>STOP LIMITED TO 900 MHZ</b>, press <b>ULTRA MODE</b>, "
                          "then write again."])]),
     shot("15_presets_box.png", "The presets box. Nothing is sent until WRITE is pressed."),
+    KeepTogether([Paragraph("Ultra Mode", h2),
+                  steps(["Press <b>ULTRA MODE</b>.",
+                         "Read the limits. Tick <b>I UNDERSTAND AND ACCEPT THESE LIMITS</b>, then press <b>TURN ON</b>.",
+                         "The window says <b>ULTRA MODE IS ON AND SAVED ON THE TINYSA</b>. "
+                         "A firmware update can turn it off again; press ULTRA MODE again after one."])]),
+    shot("18_ultra_box.png", "The Ultra mode box. TURN ON stays off until the limits are accepted."),
 
     Paragraph("4. One-Time Update (Firmware Older Than v1.4-252)", h2),
     steps([
@@ -183,6 +189,7 @@ story = [
     P("<b>Windows 11 with a real tinySA Ultra+ ZS407:</b> setup, lint, the unit and e2e tests, the build, the "
       "install and shortcut, the one-time update from v1.4-200 to v1.4-345, the SD card update, copy, delete, "
       "factory reset, SET CLOCK, CALIBRATE TOUCH and PRESETS."),
+    P("<b>Linux workspace with a simulated tinySA only:</b> ULTRA MODE. Not yet tried on a real tinySA."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 

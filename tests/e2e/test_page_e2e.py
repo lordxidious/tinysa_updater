@@ -112,14 +112,16 @@ def test_connect_copy_update(browser, world, tmp_path):
     bar = page.eval_on_selector_all(".cmd button", widths)
     assert len(bar) == 4 and len(set(bar)) == 1, bar
     side = page.eval_on_selector_all(".side .acts button", widths)
-    assert len(side) == 7 and len(set(side)) == 1, side
+    assert len(side) == 8 and len(set(side)) == 1, side
     squeezed = page.eval_on_selector_all(".side .sep, .side .bat",
                                          "els => els.filter(e => e.getBoundingClientRect().height < 1).length")
     assert squeezed == 0                                         # every divider and the battery bar still show
     assert page.evaluate("document.querySelector('.side .links').getBoundingClientRect().bottom <= "
                          "document.querySelector('.side').getBoundingClientRect().bottom - 16")   # inside the panel
+    assert page.evaluate("document.querySelector('.side .links').getBoundingClientRect().top - "
+                         "document.getElementById('bReset').getBoundingClientRect().bottom") >= 20   # not crowded
     for sel in ("#bCopySel", "#bCopyAll", "#bDelete", "#bRefresh", "#bUpdate", "#bCheck", "#bConnect", "#bClock", "#bTouch",
-                "#bPresets", "#bReset",
+                "#bPresets", "#bUltra", "#bReset",
                 "#bFolder", "#bOpen"):
         assert page.eval_on_selector(sel, "e => e.scrollWidth <= e.clientWidth"), sel
     shot(page, "1_connected")
@@ -380,6 +382,33 @@ def test_presets_box_write_and_checks(browser, world, tmp_path):
     until(page, c, lambda: page.text_content("#status") == "PRESET 4 STOP LIMITED TO 900 MHZ. TURN ON ULTRA MODE.")
     fits(page)
     shot(page, "16_presets_ultra_off")
+    c.stop()
+
+
+def test_ultra_mode_warning_and_turn_on(browser, world, tmp_path):
+    c, page = open_page(browser, world, tmp_path)
+    assert page.locator("#bUltra").is_disabled()                    # nothing to turn on before the tinySA is connected
+    world.sim.max_hz = 900_000_000                                  # Ultra mode off on the tinySA
+    c.connect("COM7")
+    until(page, c, lambda: page.locator("#rows tr").count() == 4)
+    page.click("#bUltra")
+    page.wait_for_selector("#ultrabox.show")
+    assert page.locator("#uYes").is_disabled() and not page.locator("#uOk").is_checked()
+    assert "LO LEAKAGE" in page.text_content("#ultrabox")
+    fits(page)
+    shot(page, "18_ultra_box")
+    page.click("#uNo")                                              # cancel sends nothing
+    assert page.locator("#ultrabox.show").count() == 0 and "ultra on" not in world.sim.log
+    page.click("#bUltra")                                           # the box opens unticked again
+    assert page.locator("#uYes").is_disabled() and not page.locator("#uOk").is_checked()
+    page.click("#uOk")
+    assert page.locator("#uYes").is_enabled()
+    page.click("#uYes")
+    until(page, c, lambda: "ULTRA MODE IS ON AND SAVED ON THE TINYSA" in page.text_content("#status"))
+    assert page.locator("#ultrabox.show").count() == 0
+    assert world.sim.max_hz > 6_000_000_000 and world.sim.config_saved == 1
+    fits(page)
+    shot(page, "19_ultra_on")
     c.stop()
 
 

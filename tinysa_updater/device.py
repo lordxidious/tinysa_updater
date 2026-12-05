@@ -135,6 +135,15 @@ class TinySA:
         if "Config saved." not in self.link.command("saveconfig", timeout=30):
             raise LinkError("The tinySA did not save the touch calibration. Press CALIBRATE TOUCH to try again.")
 
+    def ultra_on(self) -> None:
+        """ultra on lifts the top frequency (sa_cmd.c cmd_ultra; it does not save), saveconfig keeps it.
+        Firmware without the command answers "ultra?"; a wrong argument answers with its usage line."""
+        lines = self.link.command("ultra on")
+        if any(ln.startswith("usage") or ln.strip() == "ultra?" for ln in lines):
+            raise LinkError("This firmware cannot turn on Ultra mode. Update the firmware, then try again.")
+        if "Config saved." not in self.link.command("saveconfig", timeout=30):
+            raise LinkError("The tinySA did not save Ultra mode. Press ULTRA MODE to try again.")
+
     def sweep(self) -> tuple[int, int]:
         """The start and stop the tinySA is using: "sweep" prints start stop points (main.c cmd_sweep)."""
         for ln in self.link.command("sweep"):

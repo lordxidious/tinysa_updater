@@ -222,6 +222,25 @@ def test_touch_calibration_not_tapped_saves_nothing():
     assert sim.config_saved == 0
 
 
+def test_ultra_on_lifts_the_top_and_saves():
+    sim = SimTinySA(None)
+    sim.max_hz = 900_000_000                           # Ultra mode off
+    t = dev.TinySA(link_for(sim))
+    t.ultra_on()
+    assert "ultra on" in sim.log and sim.config_saved == 1
+    t.link.command("sweep 100000 6000000000")
+    assert t.sweep() == (100_000, 6_000_000_000)
+
+
+def test_ultra_on_without_the_command_saves_nothing():
+    sim = SimTinySA(None)
+    sim.has_ultra = False
+    t = dev.TinySA(link_for(sim))
+    with pytest.raises(LinkError, match="cannot turn on Ultra mode"):
+        t.ultra_on()
+    assert sim.config_saved == 0
+
+
 def test_preset_rows_are_checked():
     from tinysa_updater import presets as pre
     rows = pre.clean(pre.DEFAULT_ROWS)
