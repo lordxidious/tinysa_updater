@@ -67,9 +67,13 @@ save("install", p.panel(W, top + 300, body))
 # 5. the markdown that shows them, for the release description
 RAW = "https://raw.githubusercontent.com/lordxidious/tinysa_updater/main/"
 D = f"docs/assets/release/{V}/"; DS = "docs/assets/design/"
+import hashlib
+def bust(path_):                       # the file's own hash in the address, so GitHub's image cache shows a new picture at once
+    return hashlib.sha256(open(R(path_), "rb").read()).hexdigest()[:10]
 def pic(path, alt, w="100%", link=None):
-    i = (f'<picture><source media="(prefers-color-scheme: light)" srcset="{RAW}{path[:-4]}-light.svg">'
-         f'<img src="{RAW}{path}" alt="{alt}" width="{w}" align="top"></picture>')
+    lp = path[:-4] + "-light.svg"
+    i = (f'<picture><source media="(prefers-color-scheme: light)" srcset="{RAW}{lp}?v={bust(lp)}">'
+         f'<img src="{RAW}{path}?v={bust(path)}" alt="{alt}" width="{w}" align="top"></picture>')
     return f'<a href="{link}">{i}</a>' if link else i
 REPO = "https://github.com/lordxidious/tinysa_updater"
 parts = [pic(DS + "top-left.svg", "tinySA Updater", "50%"), pic(DS + "top-right.svg", f"Version {V}", "50%", REPO + "/releases"),
