@@ -385,7 +385,7 @@ class Controller:
             self._ot_set(5, "now")
             log("Waiting for the tinySA to restart")
             s = jobs.Session(old_port or "COM?", env=self.env)
-            info = jobs._reconnect_after_restart(s, self.env, None)
+            info = jobs._reconnect_after_restart(s, self.env, None, gone_first=False)
             if info.version != rel.version:
                 self._ot_set(5, "fail")
                 raise jobs.JobError(f"The tinySA restarted with {dev.version_label(info.version)} instead of "

@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.9.exe",
+      "file": "tinySA Updater 1.0.10.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.9.exe"
+    "result": "tinySA Updater 1.0.10.exe"
    }
   ]
  },

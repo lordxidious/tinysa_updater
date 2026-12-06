@@ -122,7 +122,7 @@ class Runner:
             r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
                                capture_output=True, text=True, timeout=30, creationflags=NO_WINDOW)
         except (OSError, subprocess.TimeoutExpired):
-            return False
+            return []
         return [s.strip() for s in r.stdout.splitlines() if s.strip()]
 
     def driverless_present(self) -> bool:

@@ -172,11 +172,12 @@ def _usbdisk_off(t: dev.TinySA, env: Env) -> None:
         env.sleep(0.5)
 
 
-def _reconnect_after_restart(s: Session, env: Env, progress=None) -> dev.DeviceInfo:
+def _reconnect_after_restart(s: Session, env: Env, progress=None, gone_first: bool = True) -> dev.DeviceInfo:
     """Wait for the restart (port goes away), then connect again as soon as the tinySA answers.
 
     The new firmware can bring a new COM port (new USB IDs since v1.4-273), so any tinySA
-    port is accepted, the old one first.
+    port is accepted, the old one first. gone_first=False: the port is already gone (update mode), so a port that
+    is there is the tinySA back again.
     """
     old = s.port
     start = time.monotonic()
@@ -191,7 +192,7 @@ def _reconnect_after_restart(s: Session, env: Env, progress=None) -> dev.DeviceI
                            "follow section 5 of the How-To guide.")
 
     # 1. the port goes away when the install starts (give up waiting for that after 30 s)
-    while old in [p.device for p in env.list_ports()] and time.monotonic() - start < 30:
+    while gone_first and old in [p.device for p in env.list_ports()] and time.monotonic() - start < 30:
         tick()
         env.sleep(1.0)
     # 2. connect as soon as a tinySA answers

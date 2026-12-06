@@ -306,3 +306,15 @@ def test_licenses_list_every_part_with_its_text():
     assert "WebView2 SDK" not in [p["name"] for p in licenses.view("linux")["parts"]]
     for p in licenses.parts("win32"):                    # every text file named in parts.json is in the folder
         assert (licenses.folder() / p["text"]).is_file(), p["text"]
+
+
+def test_a_failed_windows_device_check_is_an_empty_list(monkeypatch):
+    from tinysa_updater import dfu
+
+    def fail(*a, **k):
+        raise OSError("powershell not found")
+    monkeypatch.setattr(dfu.sys, "platform", "win32")
+    monkeypatch.setattr(dfu.subprocess, "run", fail)
+    r = dfu.Runner(Path("dfu-util-static.exe"))
+    assert r.pnp_states() == []
+    assert r.driverless_present() is False and r.other_driver_present() is False

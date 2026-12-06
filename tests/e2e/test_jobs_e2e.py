@@ -170,3 +170,15 @@ def test_copy_files_keeps_older_copies(tmp_path):
     assert sorted(p.name for p in again) == ["SA_000001_000002_1.csv", "TRACE 2_1.csv"]
     assert (dest / "TRACE 2.csv").read_bytes() == b"x" * 3000
     assert seen[-1][0] == seen[-1][1]
+
+
+def test_reconnect_after_update_mode_does_not_wait_for_the_port_to_go(tmp_path):
+    import time as _t
+    w = World(tmp_path)
+    s = jobs.Session(w.port, env=w.env(restart_timeout=60))
+    w.env_sleep = []
+    env = s.env
+    env.sleep = lambda secs: _t.sleep(0.01)
+    start = _t.monotonic()
+    info = jobs._reconnect_after_restart(s, env, None, gone_first=False)
+    assert info.version == (1, 4, 300) and _t.monotonic() - start < 2
