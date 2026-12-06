@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.10.exe",
+      "file": "tinySA Updater 1.0.11.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -624,9 +624,9 @@
       "text": "Connects to the tinySA again.",
       "box": [
        0.0633,
-       0.4339,
+       0.437,
        0.1967,
-       0.4824
+       0.4854
       ],
       "badge": "right"
      },
@@ -635,9 +635,9 @@
       "text": "Sets the tinySA clock to the PC time.",
       "box": [
        0.0633,
-       0.5203,
+       0.5233,
        0.1967,
-       0.5688
+       0.5718
       ],
       "badge": "right"
      },
@@ -646,9 +646,9 @@
       "text": "Tap two corners on the tinySA. The app saves it.",
       "box": [
        0.0633,
-       0.5779,
+       0.5839,
        0.1967,
-       0.6263
+       0.6324
       ],
       "badge": "right"
      },
@@ -657,9 +657,9 @@
       "text": "Writes the startup preset and presets 1 to 4.",
       "box": [
        0.0633,
-       0.6354,
+       0.6445,
        0.1967,
-       0.6839
+       0.693
       ],
       "badge": "right"
      },
@@ -668,9 +668,9 @@
       "text": "Turns on Ultra mode after its limits are accepted.",
       "box": [
        0.0633,
-       0.693,
+       0.7051,
        0.1967,
-       0.7415
+       0.7536
       ],
       "badge": "right"
      },
@@ -679,9 +679,9 @@
       "text": "Back to how the tinySA shipped. Calibration is never touched.",
       "box": [
        0.0633,
-       0.7794,
+       0.7915,
        0.1967,
-       0.8279
+       0.84
       ],
       "badge": "right"
      },
@@ -689,10 +689,10 @@
       "name": "LINK AND LICENSES",
       "text": "This project on GitHub, and every part with its license.",
       "box": [
-       0.0442,
-       0.9197,
-       0.2167,
-       0.9439
+       0.0258,
+       0.9076,
+       0.2242,
+       0.9318
       ],
       "badge": "right"
      },
@@ -701,9 +701,9 @@
       "text": "COPY, COPY ALL, DELETE and REFRESH the files on the card.",
       "box": [
        0.6292,
-       0.0561,
+       0.0621,
        0.9692,
-       0.1045
+       0.1106
       ],
       "badge": "below"
      },
@@ -712,9 +712,9 @@
       "text": "CHANGE FOLDER picks where copies go. OPEN FOLDER shows them.",
       "box": [
        0.7292,
-       0.8265,
+       0.8955,
        0.9692,
-       0.875
+       0.9439
       ],
       "badge": "above"
      }
@@ -731,20 +731,20 @@
       "text": "START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4.",
       "box": [
        0.1958,
-       0.3455,
+       0.35,
        0.8042,
-       0.6394
+       0.6531
       ],
-      "badge": "in-tr"
+      "badge": "right"
      },
      {
       "name": "FILES",
       "text": "SAVE FILE and LOAD FILE keep a set on the PC.",
       "box": [
        0.1958,
-       0.7152,
+       0.6985,
        0.4358,
-       0.7636
+       0.747
       ],
       "badge": "below"
      },
@@ -753,9 +753,9 @@
       "text": "Writes each preset and reads it back. Nothing is sent before.",
       "box": [
        0.6875,
-       0.7152,
+       0.6985,
        0.8042,
-       0.7636
+       0.747
       ],
       "badge": "below"
      }
@@ -772,22 +772,22 @@
       "text": "Each part with its version and license.",
       "box": [
        0.1542,
-       0.2106,
+       0.2167,
        0.4542,
        0.8561
       ],
-      "badge": "in-bl"
+      "badge": "below"
      },
      {
       "name": "LICENSE TEXT",
       "text": "The full text of the part picked.",
       "box": [
        0.4642,
-       0.2106,
+       0.2167,
        0.8458,
        0.8561
       ],
-      "badge": "in-tr"
+      "badge": "below"
      }
     ]
    },
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.10.exe"
+    "result": "tinySA Updater 1.0.11.exe"
    }
   ]
  },
@@ -1037,6 +1037,11 @@
       ],
       [
        "Refresh button beside LATEST FIRMWARE",
+       "Simulated tinySA",
+       "Not on Windows yet"
+      ],
+      [
+       "1.0.11 text, popups and spacing",
        "Simulated tinySA",
        "Not on Windows yet"
       ],

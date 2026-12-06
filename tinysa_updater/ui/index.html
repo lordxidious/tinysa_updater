@@ -89,11 +89,10 @@ input[type=checkbox]{width:14px;height:14px;margin:0;vertical-align:middle;accen
 /* boxes */
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
 .ovl.show{display:flex}
-.box{width:640px;padding:24px;border:1px solid var(--gledge);border-radius:12px;
+.box{width:fit-content;min-width:336px;max-width:860px;padding:24px;border:1px solid var(--gledge);border-radius:12px;
   background:linear-gradient(180deg,var(--gl1),var(--gl2)),var(--surface)}
 .box .h{font-size:16px;line-height:24px;margin-bottom:12px}
 .box .p{font-size:12px;line-height:16px;color:var(--ink2);margin:8px 0}
-.box .names{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;line-height:20px;color:var(--ink);max-height:200px;overflow-y:auto}
 .box .r{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .opt{display:flex;align-items:center;gap:12px;height:28px;font-size:12px;cursor:pointer}
 .opt input{pointer-events:auto}
@@ -148,6 +147,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .side .links a:hover{text-decoration:underline}
 /* PRESETS */
 #presetbox .box{width:780px}
+#onetime .box{width:540px}
 .pt{width:100%;border-spacing:0 6px}
 .pt th{position:static;background:none;height:24px}
 .pt td{height:34px;overflow:visible}
@@ -160,11 +160,12 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .pt input:focus,.pt select:focus{box-shadow:inset 0 0 0 1px var(--s1)}
 .pt select{text-align-last:center}
 .pmsg{min-height:16px;font-size:12px;line-height:16px;color:var(--crit);margin-top:8px}
+#presetbox .pt{margin-top:-6px}
 .box .r.split{justify-content:space-between}
 .box .r.split>span{display:flex;gap:8px}
 /* LICENSES */
 #licbox .box{width:880px;height:520px;display:flex;flex-direction:column}
-#licbox .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#licbox .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 #licbox .lh .h{margin:0;color:var(--s1)}
 #licbox .lh button{width:140px;padding:0}
 .lic{display:flex;gap:12px;flex:1;min-height:0}
@@ -181,6 +182,29 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .lictext .lr{border-top:1px solid var(--gl-edge);margin:0 0 10px}
 .lictext h4{margin:12px 0 5px;font-size:11px;font-weight:600;color:var(--ink2)}
 .lictext p{margin:0 0 6px}
+/* one spacing scale: 20 inside panels, 24 inside popups, 8 between buttons, 16 title to text, 24 text to buttons */
+.main{padding:20px}
+.foot{height:auto;padding-top:16px}
+.status{padding:0;margin:12px 0 16px;min-height:0;line-height:16px}
+.status:empty{display:none}
+.prog{display:none}
+.prog.on{display:block;margin:12px 0 0}
+.side .acts{gap:8px}
+.side .links{height:32px}
+.box .h{margin:0 0 16px}
+.box .p{margin:0}
+.box .p+.p{margin-top:6px}
+.box .p+.opt{margin-top:10px}
+.box .r{margin-top:24px}
+.box .bl{position:relative;padding-left:15px}
+.box .bl::before{content:"";position:absolute;left:0;top:5.5px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.u{text-transform:none}
+.step{margin:0 0 8px}
+.step:last-child{margin-bottom:0}
+.hint{margin:-2px 0 8px 28px;font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--ink2)}
+#licbox .box{max-width:none}
+.pmsg{margin-top:12px}
+.pmsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -231,33 +255,29 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       </table>
       <div class="empty" id="empty" hidden></div>
     </div>
+    <div class="prog" id="progw"><div id="prog"></div></div>
+    <div class="status" id="status"></div>
     <div class="foot">
       <span class="k">SAVE TO</span><span class="path" id="folder" title=""></span>
       <span class="spacer"></span>
       <button id="bFolder">CHANGE FOLDER</button>
       <button id="bOpen">OPEN FOLDER</button>
     </div>
-    <div class="prog" id="progw"><div id="prog"></div></div>
-    <div class="status" id="status"></div>
   </div>
 </div>
 <div class="ovl" id="confirm"><div class="box">
   <div class="h" id="cTitle">INSTALL</div>
-  <div class="p">KEEP THE TINYSA PLUGGED IN UNTIL THIS WINDOW SAYS DONE. SETTINGS AND CALIBRATION ARE KEPT.</div>
   <div class="r"><button id="cNo">CANCEL</button><button class="pri" id="cYes">INSTALL</button></div>
 </div></div>
 <div class="ovl" id="delbox"><div class="box">
   <div class="h" id="dTitle">DELETE</div>
-  <div class="p names" id="dNames"></div>
-  <div class="p">THEY CAN'T BE RECOVERED. COPY THEM TO THE PC FIRST IF YOU NEED THEM.</div>
   <div class="r"><button id="dNo">CANCEL</button><button class="pri danger" id="dYes">DELETE</button></div>
 </div></div>
 <div class="ovl" id="resetbox"><div class="box">
-  <div class="h">RESET THE TINYSA TO FACTORY DEFAULTS?</div>
-  <div class="p">SETTINGS AND THE STARTUP PRESET GO BACK TO HOW THE TINYSA SHIPPED.</div>
-  <div class="p">FACTORY CALIBRATION AND FIRMWARE ARE NEVER TOUCHED.</div>
-  <label class="opt" style="margin-top:16px"><input type="checkbox" id="rPresets"> ALSO RESET STORED PRESETS 1-4</label>
-  <label class="opt"><input type="checkbox" id="rFiles"> ALSO DELETE EVERY FILE ON THE SD CARD</label>
+  <div class="h">RESET TO FACTORY DEFAULTS?</div>
+  <div class="p">CALIBRATION AND FIRMWARE KEPT.</div>
+  <label class="opt" style="margin-top:16px"><input type="checkbox" id="rPresets"> RESET PRESETS 1-4</label>
+  <label class="opt"><input type="checkbox" id="rFiles"> DELETE ALL SD CARD FILES</label>
   <div class="r"><button id="rNo">CANCEL</button><button class="pri danger" id="rYes">RESET</button></div>
 </div></div>
 <div class="ovl" id="onetime"><div class="box">
@@ -278,14 +298,14 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 </div></div>
 <div class="ovl" id="ultrabox"><div class="box">
   <div class="h">TURN ON ULTRA MODE?</div>
-  <div class="p">LEVELS ARE CALIBRATED ONLY UP TO 6 GHz. THE INPUT LIMIT IS 12 GHz (HARMONIC 3).</div>
-  <div class="p">SENSITIVITY DROPS ABOVE 2.5 GHz AND FALLS FAST ABOVE 6 GHz.</div>
-  <div class="p">SPURS AND MIRRORS CAN APPEAR.</div>
-  <div class="p">SHORT, WIDE OR SWEEPING SIGNALS CAN BE MISSED OR READ WRONG.</div>
-  <div class="p">SCANS ARE SLOWER.</div>
-  <div class="p">LO LEAKAGE AT THE RF PORT REACHES -10 dBm AND CAN AFFECT SENSITIVE CIRCUITS.</div>
-  <div class="p">A FIRMWARE UPDATE CAN TURN IT OFF AGAIN.</div>
-  <label class="opt" style="margin-top:16px"><input type="checkbox" id="uOk"> I UNDERSTAND AND ACCEPT THESE LIMITS</label>
+  <div class="p bl">LEVELS CALIBRATED ONLY TO 6 <span class="u">GHz</span>. INPUT LIMIT 12 <span class="u">GHz</span> (HARMONIC 3).</div>
+  <div class="p bl">SENSITIVITY DROPS ABOVE 2.5 <span class="u">GHz</span>, FAST ABOVE 6 <span class="u">GHz</span>.</div>
+  <div class="p bl">SPURS AND MIRRORS CAN APPEAR.</div>
+  <div class="p bl">SHORT, WIDE OR SWEEPING SIGNALS CAN BE MISSED OR MISREAD.</div>
+  <div class="p bl">SLOWER SCANS.</div>
+  <div class="p bl">LO LEAKAGE UP TO -10 <span class="u">dBm</span> AT RF PORT CAN AFFECT SENSITIVE CIRCUITS.</div>
+  <div class="p bl">FIRMWARE UPDATES CAN TURN IT OFF.</div>
+  <label class="opt"><input type="checkbox" id="uOk"> I ACCEPT THESE LIMITS</label>
   <div class="r"><button id="uNo">CANCEL</button><button class="pri" id="uYes" disabled>TURN ON</button></div>
 </div></div>
 <div class="ovl" id="licbox"><div class="box">
@@ -414,7 +434,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     const t = await call('update_target');
     if (t && (t.action === 'confirm' || t.action === 'onetime')) {
       mode = t.action;
-      $('cTitle').textContent = (t.action === 'onetime' ? 'ONE-TIME UPDATE TO ' : 'INSTALL ') + t.version + (t.action === 'onetime' ? '?' : ' ON THE TINYSA?');
+      $('cTitle').textContent = (t.action === 'onetime' ? 'ONE-TIME UPDATE TO ' : 'INSTALL ') + t.version + '?';
       $('cYes').textContent = t.action === 'onetime' ? 'START' : 'INSTALL';
       $('confirm').classList.add('show');
     }
@@ -422,8 +442,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   $('bDelete').onclick = () => {
     const names = [...picked];
     if (!names.length) return;
-    $('dTitle').textContent = 'DELETE ' + names.length + (names.length === 1 ? ' FILE' : ' FILES') + ' FROM THE SD CARD?';
-    $('dNames').innerHTML = names.map(n => esc(n)).join('<br>');
+    $('dTitle').textContent = 'DELETE ' + names.length + (names.length === 1 ? ' FILE' : ' FILES') + '?';
     $('delbox').classList.add('show');
   };
   $('dNo').onclick = () => $('delbox').classList.remove('show');

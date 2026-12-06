@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.9 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.11 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.9. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.11. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -118,17 +118,17 @@ story = [
     shot("2_files_copied.png", "Two files ticked and copied."),
     KeepTogether([Paragraph("Delete Files", h2),
                   steps(["Tick the files to delete.", "Press <b>DELETE</b>.",
-                         "Check the names in the box, then press <b>DELETE</b>. Deleted files can't be recovered."])]),
-    shot("10_delete_confirm.png", "The box names every file before anything is deleted."),
+                         "Press <b>DELETE</b> in the box. Deleted files can't be recovered."])]),
+    shot("10_delete_confirm.png", "Nothing is deleted until DELETE is pressed."),
     Paragraph("Update The Firmware", h2),
     steps(["Press <b>UPDATE FIRMWARE</b>, then <b>INSTALL</b>.",
            "Keep the tinySA plugged in. It shows USB DISK MODE for a moment, installs and restarts.",
-           "Wait until the window says <b>DONE: THE TINYSA RUNS V1.4-...</b>."]),
+           "Wait until INSTALLED FIRMWARE shows the new version."]),
     shot("4_update_done.png", "Update finished and confirmed."),
 
     KeepTogether([Paragraph("Reset To Factory Defaults", h2),
                   steps(["Press <b>FACTORY RESET</b> at the bottom of the left panel.",
-                         "Tick <b>ALSO RESET STORED PRESETS 1-4</b> and/or <b>ALSO DELETE EVERY FILE ON THE SD CARD</b> "
+                         "Tick <b>RESET PRESETS 1-4</b> and/or <b>DELETE ALL SD CARD FILES</b> "
                          "if you want those too, then press <b>RESET</b>.",
                          "Settings and the startup preset go back to how the tinySA shipped (the same as the tinySA's own "
                          "STORE > FACTORY DEFAULTS). Factory calibration and firmware are never touched."])]),
@@ -140,7 +140,7 @@ story = [
     KeepTogether([Paragraph("Calibrate The Touch Screen", h2),
                   steps(["Press <b>CALIBRATE TOUCH</b>.",
                          "On the tinySA, tap the upper left corner, then the lower right corner.",
-                         "The window says <b>TOUCH CALIBRATION SAVED ON THE TINYSA</b>."])]),
+                         "The window says <b>TOUCH CALIBRATION SAVED</b>."])]),
     KeepTogether([Paragraph("Presets", h2),
                   steps(["Press <b>PRESETS</b>.",
                          "Fill in START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4. "
@@ -151,8 +151,8 @@ story = [
     shot("15_presets_box.png", "The presets box. Nothing is sent until WRITE is pressed."),
     KeepTogether([Paragraph("Ultra Mode", h2),
                   steps(["Press <b>ULTRA MODE</b>.",
-                         "Read the limits. Tick <b>I UNDERSTAND AND ACCEPT THESE LIMITS</b>, then press <b>TURN ON</b>.",
-                         "The window says <b>ULTRA MODE IS ON AND SAVED ON THE TINYSA</b>. "
+                         "Read the limits. Tick <b>I ACCEPT THESE LIMITS</b>, then press <b>TURN ON</b>.",
+                         "The window says <b>ULTRA MODE ON AND SAVED</b>. "
                          "A firmware update can turn it off again; press ULTRA MODE again after one."])]),
     shot("18_ultra_box.png", "The Ultra mode box. TURN ON stays off until the limits are accepted."),
 
@@ -182,7 +182,7 @@ story = [
          Paragraph("Charge the tinySA (it needs 3.5 V or more to update).", small)],
         [Paragraph("Timed out / The install did not finish", small),
          Paragraph("Press UPDATE FIRMWARE again. Update mode (jog wheel held at power on) always works.", small)],
-        [Paragraph("The tinySA was unplugged", small),
+        [Paragraph("NOT CONNECTED at the top left", small),
          Paragraph("Plug it in again; the app reconnects by itself.", small)],
     ], [2.4 * inch, 4.2 * inch])]),
 
@@ -190,7 +190,8 @@ story = [
     P("<b>Windows 11 with a real tinySA Ultra+ ZS407:</b> setup, lint, the unit and e2e tests, the build, the "
       "install and shortcut, the one-time update from v1.4-200 to v1.4-345, the SD card update, copy, delete, "
       "factory reset, SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE."),
-    P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9."),
+    P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9, and the shorter "
+      "text, simpler popups and even spacing of 1.0.11."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 

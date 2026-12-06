@@ -6,6 +6,7 @@
 
 ## Done
 
+- 1.0.11: Shorter text everywhere. Popups fit their text: the install and delete boxes are just the question and two buttons, and the Ultra mode limits are a bullet list with GHz and dBm in their own case. Status lines that repeat what the window already shows are gone, and SAVE TO stays at the bottom. One spacing scale for every panel and popup.
 - 1.0.10: The one-time update connects again as soon as the tinySA restarts, instead of waiting 30 seconds for a port that is already gone. A failed Windows device check no longer stops the driver step.
 - 1.0.9: The CHECK AGAIN button is now a small refresh button beside LATEST FIRMWARE, the version it updates. ULTRA MODE proven on Windows 11 with a real tinySA Ultra+ ZS407.
 - 1.0.8: ULTRA MODE turns on Ultra mode from the PC, with the limits from the tinySA documentation shown first. TURN ON stays off until they are accepted, and the setting is saved on the tinySA.

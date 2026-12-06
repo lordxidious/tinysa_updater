@@ -94,7 +94,7 @@ def update_firmware(s: Session, log=None, progress=None) -> str:
         raise JobError(f"Battery is at {info.battery_mv} mV. The tinySA needs at least "
                        f"{MIN_BATTERY_MV} mV to update. Charge it, then try again.")
 
-    _say(log, "Looking up the newest firmware")
+    _say(log, "Checking latest firmware")
     rel = env.latest_release()
     if info.version and info.version >= rel.version:
         _say(log, f"Already up to date ({dev.version_label(info.version)})")

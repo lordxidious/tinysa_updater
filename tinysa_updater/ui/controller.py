@@ -24,10 +24,9 @@ from tinysa_updater.ui.files import file_type, size_text
 ONE_TIME_STEPS = [
     ("FIRMWARE DOWNLOADED AND CHECKED", ""),
     ("UPDATE TOOLS READY", ""),
-    ("WAITING FOR UPDATE MODE", "Turn the tinySA off. Hold the jog wheel in and turn it on. Keep USB plugged in."),
-    ("USB DRIVER (ONE TIME)", "In the Zadig window pick STM32 BOOTLOADER if it is not picked, press Install Driver, then Yes in "
-                              "the Windows box. Zadig closes by itself when it is done."),
-    ("INSTALL FIRMWARE", "Don't unplug the tinySA."),
+    ("WAITING FOR UPDATE MODE", "Turn tinySA off. Hold jog wheel in, turn on. Keep USB plugged in."),
+    ("USB DRIVER (ONE TIME)", "In Zadig: STM32 BOOTLOADER, Install Driver, Yes."),
+    ("INSTALL FIRMWARE", "Don't unplug tinySA."),
     ("RESTART AND CONFIRM", ""),
 ]
 WAIT_UPDATE_MODE = 15 * 60          # seconds to wait for the jog wheel step
@@ -64,7 +63,7 @@ class Controller:
         self.files: list[dev.SdFile] = []
         self.files_msg = ""
         self.busy = ""
-        self.status = "PLUG IN THE TINYSA WITH USB AND TURN IT ON."
+        self.status = ""
         self.error = False
         self.progress = 0.0
         self.ports: list[str] = []
@@ -182,7 +181,7 @@ class Controller:
                 self.session.close()
                 self.session = None
                 self.files, self.files_msg = [], ""
-            self._say("The tinySA was unplugged. Plug it in again.", error=True)
+            self._say("")
         connected = self.session and self.session.tinysa
         if not connected:
             if len(found) > 1:
@@ -203,7 +202,7 @@ class Controller:
         if not port:
             found = [p.device for p in self.env.list_ports()]
             if not found:
-                self._say("No tinySA found. Plug it in with USB and turn it on.", error=True)
+                self._say("")
                 return False
             port = found[0]
 
@@ -240,11 +239,11 @@ class Controller:
             self._say("This firmware is too old to update from the SD card. Press UPDATE FIRMWARE "
                       "for the one-time update.", error=True)
         elif self.latest and info.version and self.latest.version > info.version:
-            self._say(f"Firmware {dev.version_label(self.latest.version)} is available.")
+            self._say("")
         elif self.latest:
-            self._say("The firmware is up to date.")
+            self._say("")
         else:
-            self._say("Connected. The firmware page can't be reached.", error=True)
+            self._say("Connected. Firmware page unreachable.", error=True)
 
     def check(self) -> bool:
         def work(log, progress):
@@ -255,9 +254,9 @@ class Controller:
             if self.session and self.session.tinysa:
                 self._status_after_connect()
             else:
-                self._say(f"Newest firmware is {dev.version_label(rel.version)}.")
+                self._say("")
 
-        return self._run("Looking up the newest firmware", work, done)
+        return self._run("Checking latest firmware", work, done)
 
     def update_target(self) -> dict:
         """What UPDATE FIRMWARE would do now: the one-time update, nothing, or the SD card update."""
@@ -268,7 +267,7 @@ class Controller:
             return {"action": "onetime",
                     "version": dev.version_label(self.latest.version) if self.latest else "THE NEWEST FIRMWARE"}
         if self.latest and info.version and info.version >= self.latest.version:
-            self._say("The firmware is up to date.")
+            self._say("")
             return {"action": "none"}
         return {"action": "confirm",
                 "version": dev.version_label(self.latest.version) if self.latest else "THE NEWEST FIRMWARE"}
@@ -286,9 +285,9 @@ class Controller:
                     self.files = files
             except LinkError:
                 pass
-            self._say(f"Done: the tinySA runs {dev.version_label(self.session.info.version)}.")
+            self._say("")
 
-        return self._run("Starting the update", work, done)
+        return self._run("Starting update", work, done)
 
     # ---- the one-time update (USB DFU), for firmware older than the SD card update -----------
 
@@ -404,9 +403,9 @@ class Controller:
             return info
 
         def done(info):
-            self._say(f"Done: the tinySA runs {dev.version_label(info.version)}. Every later update uses the SD card.")
+            self._say("")
 
-        return self._run("Starting the one-time update", work, done)
+        return self._run("Starting one-time update", work, done)
 
     def cancel_one_time(self) -> None:
         """Cancel while waiting (before anything is written); close the checklist when it is finished."""
@@ -428,9 +427,9 @@ class Controller:
         def done(files):
             with self.lock:
                 self.files, self.files_msg = files, "" if files else "THE SD CARD IS EMPTY."
-            self._say(f"{plural(len(files), 'file')} on the SD card.")
+            self._say("")
 
-        return self._run("Reading the SD card", work, done)
+        return self._run("Reading SD card", work, done)
 
     def copy(self, names: list[str]) -> bool:
         by_name = {f.name: f for f in self.files}
@@ -443,9 +442,9 @@ class Controller:
             return jobs.copy_files(self.session, files, folder, log, progress)
 
         def done(saved):
-            self._say(f"Copied {plural(len(saved), 'file')} to the SAVE TO folder.")
+            self._say(f"Copied {plural(len(saved), 'file')}.")
 
-        return self._run("Copying from the SD card", work, done)
+        return self._run("Copying", work, done)
 
     def delete(self, names: list[str]) -> bool:
         """Delete the ticked files from the tinySA's SD card, then read the card again."""
@@ -471,9 +470,9 @@ class Controller:
                 self._say("Could not delete " + ", ".join(failed) + ". Check the card is not write protected, "
                           "then try again.", error=True)
             else:
-                self._say(f"Deleted {plural(len(files), 'file')} from the SD card.")
+                self._say("")
 
-        return self._run("Deleting from the SD card", work, done)
+        return self._run("Deleting", work, done)
 
     def reset(self, presets: bool = False, files: bool = False) -> bool:
         """The tinySA's own PRESET > STORE > FACTORY DEFAULTS over USB: default settings, stored as the startup preset
@@ -483,7 +482,7 @@ class Controller:
 
         def work(log, progress):
             t = self.session.tinysa
-            log("Resetting to factory defaults")
+            log("Resetting")
             t.reset_defaults(presets)
             deleted, failed = 0, []
             if files:
@@ -512,7 +511,7 @@ class Controller:
             else:
                 self._say("; ".join(parts) + ".")
 
-        return self._run("Resetting to factory defaults", work, done)
+        return self._run("Resetting", work, done)
 
     # ---- first-use setup -----------------------------------------------------------------
 
@@ -528,11 +527,11 @@ class Controller:
             with self.lock:
                 self.progress = 1.0
             if back:
-                self._say(f"The tinySA clock is set to {back}.")
+                self._say(f"Clock set to {back}.")
             else:
                 self._say("The tinySA did not report its clock. Press SET CLOCK to try again.", error=True)
 
-        return self._run("Setting the tinySA clock", work, done)
+        return self._run("Setting clock", work, done)
 
     def calibrate_touch(self) -> bool:
         """touchcal on the tinySA: the person taps two corners on its screen, then the app saves it."""
@@ -546,9 +545,9 @@ class Controller:
         def done(_r):
             with self.lock:
                 self.progress = 1.0
-            self._say("Touch calibration saved on the tinySA.")
+            self._say("Touch calibration saved.")
 
-        return self._run("Calibrating the touch screen", work, done)
+        return self._run("Calibrating touch", work, done)
 
     def ultra_on(self) -> bool:
         """Ultra mode on and saved on the tinySA, after the person accepted the limits in the window."""
@@ -561,7 +560,7 @@ class Controller:
         def done(_r):
             with self.lock:
                 self.progress = 1.0
-            self._say("Ultra mode is on and saved on the tinySA.")
+            self._say("Ultra mode on and saved.")
 
         return self._run("Turning on Ultra mode", work, done)
 
@@ -605,9 +604,9 @@ class Controller:
                 word = "PRESET" if len(cut) == 1 else "PRESETS"
                 self._say(f"{word} {names} STOP LIMITED TO {pre.fmt_freq(cut[0][1])}. TURN ON ULTRA MODE.", error=True)
             else:
-                self._say("Presets written: STARTUP, 1, 2, 3 and 4.")
+                self._say("Presets written.")
 
-        return "" if self._run("Writing the presets", work, done) else "THE APP IS BUSY. TRY AGAIN IN A MOMENT."
+        return "" if self._run("Writing presets", work, done) else "THE APP IS BUSY. TRY AGAIN IN A MOMENT."
 
     def presets_save_file(self, rows: list[dict]) -> str:
         """Save the rows to a file the person picks. '' when saved or canceled; otherwise why not."""

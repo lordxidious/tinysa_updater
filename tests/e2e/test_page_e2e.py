@@ -135,14 +135,13 @@ def test_connect_copy_update(browser, world, tmp_path):
     newest = c.env.latest_release
     c.env.latest_release = lambda: looked.append(1) or newest()
     page.click("#bCheck", position={"x": 9, "y": 13})             # a touchpad click a little off-center
-    until(page, c, lambda: looked)
+    until(page, c, lambda: looked and not c.busy and page.locator("#bCheck").is_enabled())
     c.env.latest_release = newest
 
     # tick two rows by clicking a little off-center, as a touchpad click lands
     rows = page.locator("#rows tr")
     for i in (0, 1):
-        box = rows.nth(i).bounding_box()
-        page.mouse.click(box["x"] + 200, box["y"] + box["height"] / 2 + 3)
+        rows.nth(i).click(position={"x": 200, "y": 19})              # 3 px below the middle of a 32 px row
     page.wait_for_timeout(100)
     assert page.text_content("#bCopySel") == "COPY"
     assert "2 SELECTED" in page.text_content("#count")
@@ -155,11 +154,11 @@ def test_connect_copy_update(browser, world, tmp_path):
 
     page.click("#bUpdate")
     page.wait_for_selector("#confirm.show")
-    assert page.text_content("#cTitle") == "INSTALL v1.4-345 ON THE TINYSA?"
+    assert page.text_content("#cTitle") == "INSTALL v1.4-345?"
     fits(page)
     shot(page, "3_confirm_update")
     page.click("#cYes")
-    until(page, c, lambda: "DONE" in page.text_content("#status"), limit=20)
+    until(page, c, lambda: "345" in page.text_content("#installed") and not c.busy, limit=20)
     assert page.text_content("#installed") == "v1.4-345"
     fits(page)
     shot(page, "4_update_done")
@@ -167,7 +166,7 @@ def test_connect_copy_update(browser, world, tmp_path):
     world.unplugged = True
     c.tick()
     until(page, c, lambda: page.text_content("#conn") == "NOT CONNECTED")
-    assert "UNPLUGGED" in page.text_content("#status")
+    assert page.text_content("#status").strip() == ""
     fits(page)
     shot(page, "5_unplugged")
     c.stop()
@@ -228,7 +227,7 @@ def test_old_firmware_one_time_update(browser, tmp_path, monkeypatch):
     page.wait_for_selector("#confirm.show")
     assert page.text_content("#cTitle") == "ONE-TIME UPDATE TO v1.4-345?"
     page.click("#cYes")
-    until(page, c, lambda: "DONE" in page.text_content("#status"), limit=20)
+    until(page, c, lambda: "345" in page.text_content("#installed") and not c.busy, limit=20)
     assert fake.zadig == 1 and fake.flashed
     assert page.text_content("#installed") == "v1.4-345"
     assert page.locator("#oSteps .step.done").count() == 6
@@ -257,7 +256,7 @@ def test_one_time_update_waiting_and_cancel(browser, tmp_path, monkeypatch):
     c.update_target()
     c.one_time_update()
     page.wait_for_timeout(800)
-    assert "Hold the jog wheel in" in page.text_content("#oSteps")
+    assert "Hold jog wheel in" in page.text_content("#oSteps")
     fits(page)
     shot(page, "8_one_time_waiting")
     page.click("#oCancel")
@@ -274,13 +273,12 @@ def test_delete_selected(browser, world, tmp_path):
     until(page, c, lambda: page.locator("#rows tr").count() == 4)
     rows = page.locator("#rows tr")
     for i in (0, 1):
-        box = rows.nth(i).bounding_box()
-        page.mouse.click(box["x"] + 300, box["y"] + box["height"] / 2 - 3)
+        rows.nth(i).click(position={"x": 300, "y": 13})              # 3 px above the middle of a 32 px row
     page.wait_for_timeout(100)
     assert page.text_content("#bDelete") == "DELETE"
     page.click("#bDelete")
     page.wait_for_selector("#delbox.show")
-    assert page.text_content("#dTitle") == "DELETE 2 FILES FROM THE SD CARD?"
+    assert page.text_content("#dTitle") == "DELETE 2 FILES?"
     fits(page)
     shot(page, "10_delete_confirm")
     page.click("#dNo")                                           # cancel deletes nothing
@@ -288,7 +286,7 @@ def test_delete_selected(browser, world, tmp_path):
     assert len(list(world.card.iterdir())) == 4
     page.click("#bDelete")
     page.click("#dYes")
-    until(page, c, lambda: "DELETED 2" in page.text_content("#status"))
+    until(page, c, lambda: page.locator("#rows tr").count() == 2 and not c.busy)
     assert sorted(p.name for p in world.card.iterdir()) == ["SA_250412_211400.csv", "SA_250412_211500.bmp"]
     assert page.locator("#rows tr").count() == 2
     assert page.text_content("#bDelete") == "DELETE"
@@ -349,7 +347,7 @@ def test_set_clock_and_calibrate_touch(browser, world, tmp_path):
     c.connect("COM7")
     until(page, c, lambda: page.locator("#rows tr").count() == 4)
     page.click("#bClock")
-    until(page, c, lambda: "CLOCK IS SET TO 2026/12/05 09:07:42" in page.text_content("#status"))
+    until(page, c, lambda: "CLOCK SET TO 2026/12/05 09:07:42" in page.text_content("#status"))
     assert world.sim.clock == (26, 12, 5, 9, 7, 42)
     page.click("#bTouch")
     until(page, c, lambda: "TOUCH CALIBRATION SAVED" in page.text_content("#status"))
@@ -379,7 +377,7 @@ def test_presets_box_write_and_checks(browser, world, tmp_path):
     stop2.fill("174 MHz")
     page.locator("#pRows tr").nth(1).locator("input").nth(2).fill("3 kHz")
     page.click("#pYes")
-    until(page, c, lambda: "PRESETS WRITTEN: STARTUP, 1, 2, 3 AND 4" in page.text_content("#status"))
+    until(page, c, lambda: "PRESETS WRITTEN" in page.text_content("#status"))
     assert page.locator("#presetbox.show").count() == 0
     assert world.sim.saved[1]["rbw"] == "3" and world.sim.saved[4]["lna"] == "on"
     assert world.sim.saved[0]["start"] == 100_000 and world.sim.saved[3]["stop"] == 470_000_000
@@ -416,7 +414,7 @@ def test_ultra_mode_warning_and_turn_on(browser, world, tmp_path):
     page.click("#uOk")
     assert page.locator("#uYes").is_enabled()
     page.click("#uYes")
-    until(page, c, lambda: "ULTRA MODE IS ON AND SAVED ON THE TINYSA" in page.text_content("#status"))
+    until(page, c, lambda: "ULTRA MODE ON AND SAVED" in page.text_content("#status"))
     assert page.locator("#ultrabox.show").count() == 0
     assert world.sim.max_hz > 6_000_000_000 and world.sim.config_saved == 1
     fits(page)
