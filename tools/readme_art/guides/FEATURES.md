@@ -8,7 +8,8 @@ What each part of the window does.
 - **Installed Firmware** and **Latest Firmware:** the newest release is read from the tinySA firmware page.
 - **Battery:** the voltage and a bar for the charge level.
 - **UPDATE FIRMWARE:** downloads the newest firmware, checks it, copies it to the tinySA's SD card over USB and has the tinySA install it. Settings and calibration are kept.
-- **CHECK AGAIN** and **RECONNECT:** check for a newer firmware, and connect to the tinySA again.
+- **The refresh button beside LATEST FIRMWARE:** looks up the newest firmware again.
+- **RECONNECT:** connects to the tinySA again.
 - **SET CLOCK:** sets the tinySA's clock to the PC's time and shows the time read back.
 - **CALIBRATE TOUCH:** starts the touch calibration on the tinySA. Tap the upper left corner, then the lower right corner on its screen; the app then saves it.
 - **PRESETS:** opens a box with the startup preset and presets 1 to 4. Fill in START, STOP, RBW, ATTEN and LNA, then press WRITE. Each preset is read back, and the app says if the tinySA lowered STOP because Ultra mode is off. SAVE FILE and LOAD FILE keep a set on the PC.
@@ -29,5 +30,5 @@ Firmware older than v1.4-252 cannot update through the SD card. The app then run
 
 ## Under Factory Reset
 
-- **TINYSA UPDATER 1.0.8** opens this project's page on GitHub.
+- **TINYSA UPDATER 1.0.9** opens this project's page on GitHub.
 - **LICENSES** lists every part in the app with its version and license, and shows the full license text of the one picked.

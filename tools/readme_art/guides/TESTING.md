@@ -10,8 +10,8 @@ What has been proven, and on what hardware.
 
 ## On Real Hardware
 
-- **Proven:** a tinySA Ultra+ ZS407 on Windows 11: the one-time update from v1.4-200 to v1.4-345, an update through the SD card, a file copy and delete, a factory reset, SET CLOCK, CALIBRATE TOUCH and PRESETS.
-- **Still to confirm:** ULTRA MODE on a real tinySA.
+- **Proven:** a tinySA Ultra+ ZS407 on Windows 11: the one-time update from v1.4-200 to v1.4-345, an update through the SD card, a file copy and delete, a factory reset, SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE.
+- **Still to confirm:** the refresh button beside LATEST FIRMWARE, new in 1.0.9, on Windows.
 - **Not tested:** the Ultra ZS405 and Ultra+ ZS406.
 
 ## Running the Tests

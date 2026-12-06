@@ -73,19 +73,20 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.8 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.9 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.8. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.9. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
       "and checks it, puts it on the tinySA's SD card, lets the tinySA check it, installs it, waits for the "
-      "restart and confirms the new version. Settings and calibration are kept."),
+      "restart and confirms the new version. Settings and calibration are kept. The refresh button beside "
+      "LATEST FIRMWARE looks up the newest firmware again."),
     P("<b>One-Time Update.</b> Firmware older than v1.4-252 cannot update from the SD card. For it, UPDATE "
       "FIRMWARE runs a one-time update over USB instead (section 4). After that, every update uses the SD card."),
     P("<b>SD Card.</b> Lists the files on the tinySA's SD card and copies the ones you tick to a folder on the "
@@ -188,8 +189,8 @@ story = [
     KeepTogether([Paragraph("6. What Was Proven Where", h2),
     P("<b>Windows 11 with a real tinySA Ultra+ ZS407:</b> setup, lint, the unit and e2e tests, the build, the "
       "install and shortcut, the one-time update from v1.4-200 to v1.4-345, the SD card update, copy, delete, "
-      "factory reset, SET CLOCK, CALIBRATE TOUCH and PRESETS."),
-    P("<b>Linux workspace with a simulated tinySA only:</b> ULTRA MODE. Not yet tried on a real tinySA."),
+      "factory reset, SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE."),
+    P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 

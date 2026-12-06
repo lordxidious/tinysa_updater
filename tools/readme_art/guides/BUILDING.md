@@ -10,7 +10,7 @@ Double-click `setup.bat`. It installs Python 3.15 with winget if it is missing, 
 
 Double-click `build.bat` to open the builder menu:
 
-- **[1] BUILD APP:** builds `dist\tinySA Updater 1.0.8.exe` with PyInstaller.
+- **[1] BUILD APP:** builds `dist\tinySA Updater 1.0.9.exe` with PyInstaller.
 - **[2] RUN FROM SOURCE:** runs the app without building it.
 - **[3] RUN TESTS:** runs the lint check, the unit tests, then the end-to-end tests.
 - **[4] CHECK AND INSTALL REQUIREMENTS:** shows everything missing at once and installs it with one yes.

@@ -172,7 +172,7 @@
    [
     "1",
     "tinySA tested for real",
-    "A ZS407 on Windows 11, with every feature but ULTRA MODE"
+    "A ZS407 on Windows 11, with every feature"
    ],
    [
     "50",
@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.8.exe",
+      "file": "tinySA Updater 1.0.9.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -610,7 +610,18 @@
      },
      {
       "name": "CHECK AGAIN",
-      "text": "Looks for a newer firmware.",
+      "text": "The button beside LATEST FIRMWARE looks up the newest firmware again.",
+      "box": [
+       0.2083,
+       0.2309,
+       0.2317,
+       0.27
+      ],
+      "badge": "right"
+     },
+     {
+      "name": "RECONNECT",
+      "text": "Connects to the tinySA again.",
       "box": [
        0.0633,
        0.4339,
@@ -620,19 +631,19 @@
       "badge": "right"
      },
      {
-      "name": "RECONNECT",
-      "text": "Connects to the tinySA again.",
+      "name": "SET CLOCK",
+      "text": "Sets the tinySA clock to the PC time.",
       "box": [
        0.0633,
-       0.4915,
+       0.5203,
        0.1967,
-       0.54
+       0.5688
       ],
       "badge": "right"
      },
      {
-      "name": "SET CLOCK",
-      "text": "Sets the tinySA clock to the PC time.",
+      "name": "CALIBRATE TOUCH",
+      "text": "Tap two corners on the tinySA. The app saves it.",
       "box": [
        0.0633,
        0.5779,
@@ -642,8 +653,8 @@
       "badge": "right"
      },
      {
-      "name": "CALIBRATE TOUCH",
-      "text": "Tap two corners on the tinySA. The app saves it.",
+      "name": "PRESETS",
+      "text": "Writes the startup preset and presets 1 to 4.",
       "box": [
        0.0633,
        0.6354,
@@ -653,8 +664,8 @@
       "badge": "right"
      },
      {
-      "name": "PRESETS",
-      "text": "Writes the startup preset and presets 1 to 4.",
+      "name": "ULTRA MODE",
+      "text": "Turns on Ultra mode after its limits are accepted.",
       "box": [
        0.0633,
        0.693,
@@ -664,24 +675,13 @@
       "badge": "right"
      },
      {
-      "name": "ULTRA MODE",
-      "text": "Turns on Ultra mode after its limits are accepted.",
-      "box": [
-       0.0633,
-       0.7506,
-       0.1967,
-       0.7991
-      ],
-      "badge": "right"
-     },
-     {
       "name": "FACTORY RESET",
       "text": "Back to how the tinySA shipped. Calibration is never touched.",
       "box": [
        0.0633,
-       0.837,
+       0.7794,
        0.1967,
-       0.8854
+       0.8279
       ],
       "badge": "right"
      },
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.8.exe"
+    "result": "tinySA Updater 1.0.9.exe"
    }
   ]
  },
@@ -1032,8 +1032,13 @@
       ],
       [
        "ULTRA MODE",
+       "ZS407, Windows 11",
+       "Proven"
+      ],
+      [
+       "Refresh button beside LATEST FIRMWARE",
        "Simulated tinySA",
-       "Not on real hardware yet"
+       "Not on Windows yet"
       ],
       [
        "Ultra ZS405, Ultra+ ZS406",

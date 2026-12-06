@@ -112,7 +112,7 @@ def test_connect_copy_update(browser, world, tmp_path):
     bar = page.eval_on_selector_all(".cmd button", widths)
     assert len(bar) == 4 and len(set(bar)) == 1, bar
     side = page.eval_on_selector_all(".side .acts button", widths)
-    assert len(side) == 8 and len(set(side)) == 1, side
+    assert len(side) == 7 and len(set(side)) == 1, side
     squeezed = page.eval_on_selector_all(".side .sep, .side .bat",
                                          "els => els.filter(e => e.getBoundingClientRect().height < 1).length")
     assert squeezed == 0                                         # every divider and the battery bar still show
@@ -125,6 +125,18 @@ def test_connect_copy_update(browser, world, tmp_path):
                 "#bFolder", "#bOpen"):
         assert page.eval_on_selector(sel, "e => e.scrollWidth <= e.clientWidth"), sel
     shot(page, "1_connected")
+
+    # the refresh button sits beside LATEST FIRMWARE, on the same line, and looks up the newest firmware again
+    assert page.evaluate("""(() => { const b = document.getElementById('bCheck').getBoundingClientRect(),
+        r = document.getElementById('latest').closest('.row').getBoundingClientRect(),
+        v = document.getElementById('latest').getBoundingClientRect();
+        return b.top >= r.top - 1 && b.bottom <= r.bottom + 1 && b.left >= v.right && b.right <= r.right + 1; })()""")
+    looked = []
+    newest = c.env.latest_release
+    c.env.latest_release = lambda: looked.append(1) or newest()
+    page.click("#bCheck", position={"x": 9, "y": 13})             # a touchpad click a little off-center
+    until(page, c, lambda: looked)
+    c.env.latest_release = newest
 
     # tick two rows by clicking a little off-center, as a touchpad click lands
     rows = page.locator("#rows tr")
