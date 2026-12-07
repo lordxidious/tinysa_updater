@@ -3,9 +3,12 @@
 ## Built, needs real hardware to confirm
 
 - **Ultra ZS405 and Ultra+ ZS406.** Known by their hardware version; no real one tried.
+- **BACKUP and RESTORE.** The whole 256 KB flash read and written over USB DFU; proven against a simulated tinySA only.
+- **Unplug and start over.** A transfer that is unplugged waits for the tinySA, then starts that step again; proven against a simulated tinySA only.
 
 ## Done
 
+- 1.0.12: One checklist box, the same size, for install, one-time update, back up and restore, with INSTALLED FIRMWARE first. Percentages, a KEEP PLUGGED IN bullet that turns red when unplugged, a return mark where a transfer stopped, and a red cross on a failed step. BACKUP saves the whole flash with its version in the name; RESTORE reads the version from inside the file. UPDATE MODE shows in the header when a tinySA is in update mode. SET CLOCK shows the time set in its own box. No success messages, only errors and progress. The window is 1200 x 690.
 - 1.0.11: Shorter text everywhere. Popups fit their text: the install and delete boxes are just the question and two buttons, and the Ultra mode limits are a bullet list with GHz and dBm in their own case. Status lines that repeat what the window already shows are gone, and SAVE TO stays at the bottom. One spacing scale for every panel and popup.
 - 1.0.10: The one-time update connects again as soon as the tinySA restarts, instead of waiting 30 seconds for a port that is already gone. A failed Windows device check no longer stops the driver step.
 - 1.0.9: The CHECK AGAIN button is now a small refresh button beside LATEST FIRMWARE, the version it updates. ULTRA MODE proven on Windows 11 with a real tinySA Ultra+ ZS407.

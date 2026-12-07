@@ -112,7 +112,7 @@ def test_connect_copy_update(browser, world, tmp_path):
     bar = page.eval_on_selector_all(".cmd button", widths)
     assert len(bar) == 4 and len(set(bar)) == 1, bar
     side = page.eval_on_selector_all(".side .acts button", widths)
-    assert len(side) == 7 and len(set(side)) == 1, side
+    assert len(side) == 8 and len(set(side)) == 1, side
     squeezed = page.eval_on_selector_all(".side .sep, .side .bat",
                                          "els => els.filter(e => e.getBoundingClientRect().height < 1).length")
     assert squeezed == 0                                         # every divider and the battery bar still show
@@ -146,22 +146,31 @@ def test_connect_copy_update(browser, world, tmp_path):
     assert page.text_content("#bCopySel") == "COPY"
     assert "2 SELECTED" in page.text_content("#count")
     page.click("#bCopySel")
-    until(page, c, lambda: "COPIED 2" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and page.text_content("#status") == "")
     saved = sorted(p.name for p in (tmp_path / "Documents" / "tinySA").iterdir())
     assert saved == ["FIELD SITE 3.csv", "SA_250412_211000.csv"]
     fits(page)
     shot(page, "2_files_copied")
 
     page.click("#bUpdate")
-    page.wait_for_selector("#confirm.show")
-    assert page.text_content("#cTitle") == "INSTALL v1.4-345?"
+    page.wait_for_selector("#onetime.show")
+    assert page.text_content("#oTitle") == "INSTALL V1.4-345?"
+    assert page.locator("#oSteps .step").all_text_contents()[:2] == ["\u2713INSTALLED FIRMWAREV1.4-300",
+                                                                    "\u2713FIRMWARE FILEV1.4-345"]
+    assert page.locator("#oButtons button").all_text_contents() == ["CANCEL", "INSTALL"]
     fits(page)
     shot(page, "3_confirm_update")
-    page.click("#cYes")
+    page.click("#oGo")
     until(page, c, lambda: "345" in page.text_content("#installed") and not c.busy, limit=20)
     assert page.text_content("#installed") == "v1.4-345"
+    assert page.locator("#oSteps .step.done").count() == 7
+    assert page.text_content("#oSteps .step:nth-child(4) .x") == "100%"       # COPY TO SD CARD
+    assert page.text_content("#oSteps .step:last-child .x") == "V1.4-345"
+    assert page.text_content("#status") == ""
     fits(page)
     shot(page, "4_update_done")
+    page.click("#oNo")                                                        # CLOSE
+    until(page, c, lambda: not page.is_visible("#onetime .box"))
 
     world.unplugged = True
     c.tick()
@@ -206,6 +215,7 @@ class FakeDfu:
                 progress(pct, 100)
         self.flashed = True
         self.world.sim.sd_update = True
+        self.world.sim.in_dfu = False                      # :leave: out of update mode
         self.world.sim.restarted_with = self.rel_text     # the new firmware starts after :leave
         return 74, "Download\t[=========================] 100%\nFile downloaded successfully\nError during download get_status"
 
@@ -224,16 +234,18 @@ def test_old_firmware_one_time_update(browser, tmp_path, monkeypatch):
     until(page, c, lambda: "TOO OLD" in page.text_content("#status"))
     shot(page, "6_old_firmware")
     page.click("#bUpdate")
-    page.wait_for_selector("#confirm.show")
-    assert page.text_content("#cTitle") == "ONE-TIME UPDATE TO v1.4-345?"
-    page.click("#cYes")
+    page.wait_for_selector("#onetime.show")
+    assert page.text_content("#oTitle") == "ONE-TIME UPDATE TO V1.4-345"
+    assert page.locator("#oButtons button").all_text_contents() == ["CANCEL", "START"]
+    page.click("#oGo")
     until(page, c, lambda: "345" in page.text_content("#installed") and not c.busy, limit=20)
     assert fake.zadig == 1 and fake.flashed
     assert page.text_content("#installed") == "v1.4-345"
-    assert page.locator("#oSteps .step.done").count() == 6
+    assert page.locator("#oSteps .step.done").count() == 7
+    assert page.text_content("#oSteps .step:nth-child(3) .x") == "V1.4-200"      # INSTALLED FIRMWARE
     fits(page)
     shot(page, "7_one_time_done")
-    page.click("#oCancel")
+    page.click("#oNo")
     until(page, c, lambda: not page.is_visible("#onetime .box"))
     assert (tmp_path / "local app data" / "tinySA Updater" / "cache" / "zadig.ini").is_file()
     c.stop()
@@ -254,15 +266,16 @@ def test_one_time_update_waiting_and_cancel(browser, tmp_path, monkeypatch):
     c.connect("COM7")
     until(page, c, lambda: "TOO OLD" in page.text_content("#status"))
     c.update_target()
-    c.one_time_update()
+    c.start()
     page.wait_for_timeout(800)
-    assert "Hold jog wheel in" in page.text_content("#oSteps")
+    assert page.locator("#oSteps .hint .bl").all_text_contents() == ["TURN TINYSA OFF", "HOLD JOG WHEEL IN", "TURN ON"]
+    assert page.locator("#oSteps .hint .bl.off").count() == 1 and page.locator("#oSteps .hint .bl.on").count() == 1
     fits(page)
     shot(page, "8_one_time_waiting")
-    page.click("#oCancel")
+    page.click("#oNo")
     until(page, c, lambda: "CANCELED" in page.text_content("#status"))
     assert not fake.flashed
-    page.click("#oCancel")                              # now CLOSE
+    page.click("#oNo")                                  # now CLOSE
     until(page, c, lambda: not page.is_visible("#onetime .box"))
     c.stop()
 
@@ -309,13 +322,14 @@ def test_reset_to_factory_defaults(browser, world, tmp_path):
     page.click("#bReset")
     page.click("#rPresets")
     page.click("#rYes")
-    until(page, c, lambda: "FACTORY DEFAULTS" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and world.sim.saved.get(4) == "defaults")
     assert world.sim.saved == {i: "defaults" for i in range(5)}
     assert len(list(world.card.iterdir())) == 4                  # files kept: that box was not ticked
     page.click("#bReset")
     page.click("#rFiles")
     page.click("#rYes")
-    until(page, c, lambda: "4 FILES DELETED" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and not list(world.card.iterdir()))
+    assert page.text_content("#status") == ""
     assert list(world.card.iterdir()) == []
     assert world.sim.log.index("recall defaults") < world.sim.log.index("save 0")
     fits(page)
@@ -347,13 +361,19 @@ def test_set_clock_and_calibrate_touch(browser, world, tmp_path):
     c.connect("COM7")
     until(page, c, lambda: page.locator("#rows tr").count() == 4)
     page.click("#bClock")
-    until(page, c, lambda: "CLOCK SET TO 2026/12/05 09:07:42" in page.text_content("#status"))
+    until(page, c, lambda: page.is_visible("#clockbox .box"))
+    assert page.text_content("#clkTime") == "09:07:42" and page.text_content("#clkDate") == "SAT 2026-12-05"
+    assert page.text_content("#status") == ""
     assert world.sim.clock == (26, 12, 5, 9, 7, 42)
+    fits(page)
+    shot(page, "14_clock")
+    page.click("#clkClose")
+    until(page, c, lambda: not page.is_visible("#clockbox .box"))
     page.click("#bTouch")
-    until(page, c, lambda: "TOUCH CALIBRATION SAVED" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and world.sim.touch_done)
     assert world.sim.touch_done and world.sim.config_saved == 1
     fits(page)
-    shot(page, "14_clock_touch")
+    shot(page, "14_touch")
     c.stop()
 
 
@@ -377,7 +397,7 @@ def test_presets_box_write_and_checks(browser, world, tmp_path):
     stop2.fill("174 MHz")
     page.locator("#pRows tr").nth(1).locator("input").nth(2).fill("3 kHz")
     page.click("#pYes")
-    until(page, c, lambda: "PRESETS WRITTEN" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and world.sim.log[-1] == "recall 0")
     assert page.locator("#presetbox.show").count() == 0
     assert world.sim.saved[1]["rbw"] == "3" and world.sim.saved[4]["lna"] == "on"
     assert world.sim.saved[0]["start"] == 100_000 and world.sim.saved[3]["stop"] == 470_000_000
@@ -414,7 +434,7 @@ def test_ultra_mode_warning_and_turn_on(browser, world, tmp_path):
     page.click("#uOk")
     assert page.locator("#uYes").is_enabled()
     page.click("#uYes")
-    until(page, c, lambda: "ULTRA MODE ON AND SAVED" in page.text_content("#status"))
+    until(page, c, lambda: not c.busy and world.sim.config_saved == 1)
     assert page.locator("#ultrabox.show").count() == 0
     assert world.sim.max_hz > 6_000_000_000 and world.sim.config_saved == 1
     fits(page)
@@ -448,4 +468,144 @@ def test_licenses_window_and_project_link(browser, world, tmp_path):
         assert "MISSING" not in page.text_content("#licText")
     page.click("#licClose")
     assert page.locator("#licbox.show").count() == 0
+    c.stop()
+
+
+# ---- 1.0.12: BACKUP, RESTORE, update mode and a transfer that is unplugged -----------------------
+
+def backup_page(browser, world, tmp_path, monkeypatch):
+    from test_backup_e2e import FakeBackupDfu
+
+    from tinysa_updater import dfu
+    tools = {n: (u, dfu.sha256(n.encode())) for n, (u, _h) in dfu.TOOLS.items()}
+    monkeypatch.setattr(dfu, "TOOLS", tools)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "lad"))
+    c, page = open_page(browser, world, tmp_path)
+    c.tools_getter = lambda url, timeout=0: next(n for n, (u, _h) in tools.items() if u == url).encode()
+    fake = FakeBackupDfu(world)
+    c.dfu_runner = fake
+    c.env.sleep = lambda s: time.sleep(0.02)
+    c.connect("COM7")
+    until(page, c, lambda: page.locator("#rows tr").count() == 4)
+    return c, page, fake
+
+
+def box_size(page):
+    return page.eval_on_selector("#onetime .box", "e => [Math.round(e.offsetWidth), Math.round(e.offsetHeight)]")
+
+
+def test_backup_box_unplugged_and_done(browser, world, tmp_path, monkeypatch):
+    c, page, fake = backup_page(browser, world, tmp_path, monkeypatch)
+    page.click("#bBackup")
+    page.wait_for_selector("#onetime.show")
+    assert page.text_content("#oTitle") == "BACK UP TINYSA?"
+    assert page.locator("#oButtons button").all_text_contents() == ["CANCEL", "RESTORE", "BACKUP"]
+    assert page.text_content("#oSteps .step:first-child") == "✓INSTALLED FIRMWAREV1.4-300"
+    size = box_size(page)
+    fits(page)
+    shot(page, "29_backup_box")
+    page.click("#oNo")
+    until(page, c, lambda: not page.is_visible("#onetime .box"))
+    page.click("#bUpdate")                                     # every checklist box is one size
+    page.wait_for_selector("#onetime.show")
+    assert box_size(page) == size == [500, size[1]]
+    page.click("#oNo")
+    until(page, c, lambda: not page.is_visible("#onetime .box"))
+
+    fake.upload_results, fake.hold = [(74, 1000, True)], True
+    page.click("#bBackup")
+    page.click("#oGo")
+    until(page, c, lambda: page.locator("#oSteps .step .rt").count() == 1, limit=20)
+    assert page.text_content("#oSteps .step:nth-child(4) .x") == "↻45%"
+    assert page.locator("#oSteps .hint .bl.off").all_text_contents() == ["KEEP PLUGGED IN"]
+    assert page.locator("#oButtons button").all_text_contents() == ["CANCEL"]
+    fits(page)
+    shot(page, "31_backup_unplugged")
+    fake.hold = False
+    until(page, c, lambda: not c.busy and page.locator("#oSteps .step.done").count() == 7, limit=20)
+    assert page.text_content("#oSteps .step:nth-child(4) .x") == "V1.4-300"
+    assert page.locator("#oSteps .hint .bl.on").all_text_contents() == ["CONNECTED"]
+    assert page.text_content("#status") == ""
+    fits(page)
+    shot(page, "21_backup_done")
+    page.click("#oNo")
+    until(page, c, lambda: not page.is_visible("#onetime .box"))
+    c.stop()
+
+
+def test_restore_box_and_a_failed_restore(browser, world, tmp_path, monkeypatch):
+    from test_backup_e2e import make_backup
+    c, page, fake = backup_page(browser, world, tmp_path, monkeypatch)
+    p = make_backup(tmp_path / "picked")
+    c.pick_backup = lambda: p
+    page.click("#bBackup")
+    page.click("#oOther")                                      # RESTORE: pick a backup
+    until(page, c, lambda: page.text_content("#oTitle") == "RESTORE BACKUP?")
+    assert page.locator("#oButtons button").all_text_contents() == ["OTHER FILE", "CANCEL", "RESTORE"]
+    assert page.text_content("#oSteps .step:first-child") == "✓BACKUP FILEV1.4-300"
+    fits(page)
+    shot(page, "26_restore_box")
+    fake.flash_results = [(1, False)]
+    page.click("#oGo")
+    until(page, c, lambda: not c.busy and page.locator("#oSteps .step.fail").count() == 1, limit=20)
+    assert page.text_content("#oSteps .step.fail") == "✕RESTORE↻55%"
+    assert page.locator("#oSteps .hint .bl.on").all_text_contents() == ["KEEP PLUGGED IN"]
+    assert page.locator("#status.err").count() == 1
+    fits(page)
+    shot(page, "32_restore_failed")
+    c.stop()
+
+
+def test_update_mode_header(browser, world, tmp_path, monkeypatch):
+    c, page, fake = backup_page(browser, world, tmp_path, monkeypatch)
+    with c.lock:
+        c.session.close()
+        c.session, c.files = None, []
+    world.sim.in_dfu = True
+    c._dfu_seen = 0
+    c.tick()
+    until(page, c, lambda: page.text_content("#conn") == "UPDATE MODE")
+    assert "dfu" in page.get_attribute("#dot", "class")
+    assert page.locator("#bUpdate").is_enabled() and page.locator("#bBackup").is_enabled()
+    for b in ("#bClock", "#bTouch", "#bPresets", "#bUltra", "#bReset"):
+        assert page.locator(b).is_disabled()
+    assert page.text_content("#status") == ""
+    fits(page)
+    shot(page, "25_update_mode")
+    c.stop()
+
+
+def test_install_copy_unplugged_then_back(browser, world, tmp_path):
+    from tinysa_updater import jobs
+    drive = tmp_path / "drive"
+    world.wait_for_drive = lambda before, timeout: (drive.mkdir(exist_ok=True), str(drive) + "/")[1]
+    c, page = open_page(browser, world, tmp_path)
+    c.env.sleep = lambda s: time.sleep(0.02)
+    c.connect("COM7")
+    until(page, c, lambda: page.locator("#rows tr").count() == 4)
+    real, calls = jobs._write_verified, []
+
+    def write(path, data, progress=None):
+        calls.append(1)
+        if len(calls) == 1:
+            progress(len(data) // 2, len(data))
+            drive.rmdir()
+            world.unplugged = True
+            raise jobs.JobError("Can't write to the SD card.")
+        real(path, data, progress)
+        (world.card / path.name).write_bytes(path.read_bytes())
+    jobs._write_verified = write
+    try:
+        page.click("#bUpdate")
+        page.click("#oGo")
+        until(page, c, lambda: page.locator("#oSteps .step .rt").count() == 1, limit=20)
+        assert page.text_content("#oSteps .step:nth-child(4)") == "●COPY TO SD CARD↻50%"
+        assert page.locator("#oSteps .hint .bl.off").all_text_contents() == ["KEEP PLUGGED IN"]
+        fits(page)
+        shot(page, "33_install_unplugged")
+        world.unplugged = False
+        until(page, c, lambda: not c.busy and page.locator("#oSteps .step.done").count() == 7, limit=30)
+    finally:
+        jobs._write_verified = real
+    assert page.text_content("#installed") == "v1.4-345" and len(calls) == 2
     c.stop()

@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.11 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.12 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.11. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.12. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -92,6 +92,8 @@ story = [
     P("<b>SD Card.</b> Lists the files on the tinySA's SD card and copies the ones you tick to a folder on the "
       "PC. An older copy is never overwritten: a second copy gets _1, _2 and so on. DELETE removes "
       "ticked files from the card after you confirm."),
+    P("<b>Backup.</b> BACKUP saves the tinySA's whole flash (firmware, settings and calibration) to the SAVE TO "
+      "folder, named with its version. RESTORE in the same box puts a backup back (section 5)."),
     P("<b>First-Use Setup.</b> SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE get a new tinySA ready, and FACTORY RESET "
       "puts it back to how it shipped."),
 
@@ -121,9 +123,10 @@ story = [
                          "Press <b>DELETE</b> in the box. Deleted files can't be recovered."])]),
     shot("10_delete_confirm.png", "Nothing is deleted until DELETE is pressed."),
     Paragraph("Update The Firmware", h2),
-    steps(["Press <b>UPDATE FIRMWARE</b>, then <b>INSTALL</b>.",
-           "Keep the tinySA plugged in. It shows USB DISK MODE for a moment, installs and restarts.",
-           "Wait until INSTALLED FIRMWARE shows the new version."]),
+    steps(["Press <b>UPDATE FIRMWARE</b>. The box shows INSTALLED FIRMWARE and FIRMWARE FILE. Press <b>INSTALL</b>.",
+           "Keep the tinySA plugged in: COPY TO SD CARD shows a percentage and a green KEEP PLUGGED IN dot. If the "
+           "cable comes out, the dot turns red and the copy starts again from 0% once it is plugged back in.",
+           "Wait until CONFIRM VERSION shows the new version, then press <b>CLOSE</b>."]),
     shot("4_update_done.png", "Update finished and confirmed."),
 
     KeepTogether([Paragraph("Reset To Factory Defaults", h2),
@@ -136,11 +139,12 @@ story = [
 
     KeepTogether([Paragraph("Set The Clock", h2),
                   steps(["Press <b>SET CLOCK</b>. The tinySA's clock is set to the PC's time.",
-                         "The window shows the time the tinySA reports back."])]),
+                         "The CLOCK SET box shows the time the tinySA reports back. Press <b>CLOSE</b>."])]),
+    shot("14_clock.png", "The time the tinySA reports after SET CLOCK."),
     KeepTogether([Paragraph("Calibrate The Touch Screen", h2),
                   steps(["Press <b>CALIBRATE TOUCH</b>.",
                          "On the tinySA, tap the upper left corner, then the lower right corner.",
-                         "The window says <b>TOUCH CALIBRATION SAVED</b>."])]),
+                         "The app saves it when the progress line at the bottom is gone."])]),
     KeepTogether([Paragraph("Presets", h2),
                   steps(["Press <b>PRESETS</b>.",
                          "Fill in START, STOP, RBW, ATTEN and LNA for the startup preset and presets 1 to 4. "
@@ -152,7 +156,7 @@ story = [
     KeepTogether([Paragraph("Ultra Mode", h2),
                   steps(["Press <b>ULTRA MODE</b>.",
                          "Read the limits. Tick <b>I ACCEPT THESE LIMITS</b>, then press <b>TURN ON</b>.",
-                         "The window says <b>ULTRA MODE ON AND SAVED</b>. "
+                         "The app turns it on and saves it. "
                          "A firmware update can turn it off again; press ULTRA MODE again after one."])]),
     shot("18_ultra_box.png", "The Ultra mode box. TURN ON stays off until the limits are accepted."),
 
@@ -160,7 +164,7 @@ story = [
     steps([
         "Press <b>UPDATE FIRMWARE</b>, then <b>START</b>. The app downloads the firmware and checks it. The update "
         "tools (dfu-util and Zadig) are packed inside the app and checked against their fingerprints.",
-        "When it says <b>WAITING FOR UPDATE MODE</b>: turn the tinySA off, hold the jog wheel in and turn it on. "
+        "When <b>UPDATE MODE</b> shows its three bullets: turn the tinySA off, hold the jog wheel in and turn it on. "
         "The screen stays black. Keep USB plugged in.",
         "The first time only, Zadig opens: make sure <b>STM32 BOOTLOADER</b> is picked, press <b>Install Driver</b>, "
         "then <b>Yes</b> in the Windows box.",
@@ -170,7 +174,23 @@ story = [
     shot("8_one_time_waiting.png", "Waiting for the jog wheel step. CANCEL works until the install starts."),
     shot("7_one_time_done.png", "One-time update finished."),
 
-    KeepTogether([Paragraph("5. If Something Goes Wrong", h2), table([
+    KeepTogether([Paragraph("5. Back Up And Restore", h2),
+    steps([
+        "Press <b>BACKUP</b>. The box shows INSTALLED FIRMWARE. Press <b>BACKUP</b> in the box.",
+        "The tinySA goes into update mode by itself. If it restarts normally instead, turn it off, hold the jog wheel in "
+        "and turn it on. The first time only, Zadig installs the USB driver as in section 4.",
+        "BACKUP shows a percentage. The file goes to the SAVE TO folder as <b>tinySA backup VERSION DATE TIME.bin</b> "
+        "with a .sha256 file next to it.",
+        "When <b>TURN TINYSA OFF</b> is running, turn the tinySA off, then on. The app connects again and confirms the version.",
+        "To put a backup back: press <b>BACKUP</b>, then <b>RESTORE</b>, and pick the .bin file. BACKUP FILE shows the "
+        "version read from inside it. Press <b>RESTORE</b>. OTHER FILE picks another one.",
+    ])]),
+    P("A tinySA stuck in update mode shows <b>UPDATE MODE</b> at the top left with an orange dot; BACKUP and UPDATE "
+      "FIRMWARE still work. From update mode, a backup is only written to the tinySA it came from."),
+    shot("29_backup_box.png", "The back up box: CANCEL, RESTORE and BACKUP."),
+    shot("31_backup_unplugged.png", "Unplugged during the backup: the red dot and return mark show where it stopped."),
+
+    KeepTogether([Paragraph("6. If Something Goes Wrong", h2), table([
         ["What You See", "What To Do"],
         [Paragraph("COMx is in use by another program", small),
          Paragraph("Close tinySA-App or any other program using the tinySA, then press CONNECT.", small)],
@@ -180,18 +200,21 @@ story = [
          Paragraph("Close the keypad on the tinySA, then try again.", small)],
         [Paragraph("Battery is at ... mV", small),
          Paragraph("Charge the tinySA (it needs 3.5 V or more to update).", small)],
-        [Paragraph("Timed out / The install did not finish", small),
+        [Paragraph("A red cross on a step, with a red percentage", small),
+         Paragraph("The transfer stopped with the tinySA still plugged in. Press CLOSE, then start it again.", small)],
+        [Paragraph("Timed out / The transfer did not finish", small),
          Paragraph("Press UPDATE FIRMWARE again. Update mode (jog wheel held at power on) always works.", small)],
         [Paragraph("NOT CONNECTED at the top left", small),
          Paragraph("Plug it in again; the app reconnects by itself.", small)],
     ], [2.4 * inch, 4.2 * inch])]),
 
-    KeepTogether([Paragraph("6. What Was Proven Where", h2),
+    KeepTogether([Paragraph("7. What Was Proven Where", h2),
     P("<b>Windows 11 with a real tinySA Ultra+ ZS407:</b> setup, lint, the unit and e2e tests, the build, the "
       "install and shortcut, the one-time update from v1.4-200 to v1.4-345, the SD card update, copy, delete, "
       "factory reset, SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE."),
-    P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9, and the shorter "
-      "text, simpler popups and even spacing of 1.0.11."),
+    P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9, the shorter "
+      "text, simpler popups and even spacing of 1.0.11, and everything new in 1.0.12: BACKUP and RESTORE, the "
+      "checklist boxes, unplug and start over, UPDATE MODE at the top left and the CLOCK SET box."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 

@@ -166,6 +166,10 @@ class TinySA:
 
     # ---- USB disk mode -----------------------------------------------------------------
 
+    def reset_dfu(self) -> None:
+        """reset dfu: the tinySA prints the line, then restarts in update mode (main.c cmd_reset, ui.c enter_dfu)."""
+        self.link.command_no_prompt("reset dfu", "Performing reset to DFU mode", timeout=5)
+
     def usbdisk(self, on: bool) -> None:
         self.link.command("usbdisk on" if on else "usbdisk off")
 

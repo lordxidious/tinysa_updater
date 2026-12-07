@@ -147,7 +147,6 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 .side .links a:hover{text-decoration:underline}
 /* PRESETS */
 #presetbox .box{width:780px}
-#onetime .box{width:540px}
 .pt{width:100%;border-spacing:0 6px}
 .pt th{position:static;background:none;height:24px}
 .pt td{height:34px;overflow:visible}
@@ -205,6 +204,24 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 #licbox .box{max-width:none}
 .pmsg{margin-top:12px}
 .pmsg:empty{display:none}
+.hint .bl+.bl{margin-top:4px}
+#onetime .box{width:500px}
+.side .links{display:flex;flex-direction:row;gap:12px;justify-content:center;align-items:center;height:32px;flex:none}
+.side .links a{font-size:10px}
+.step{align-items:center}
+.step>span{line-height:18px;white-space:nowrap}
+.box .bl.off::before{background:var(--crit)}
+.box .bl.on::before{background:var(--good)}
+.step .x .pc{color:var(--s1)}
+.step .x .pc.bad{color:var(--crit)}
+.step .x .rt{display:inline-block;height:18px;vertical-align:top;font-size:13px;font-weight:600;color:#fff}
+.step .x .rt+.pc{margin-left:8px}
+.row .v .rc{font-size:13px;font-weight:600;color:#fff}
+.dot.dfu{background:var(--orange)}
+#clockbox .box{text-align:center}
+#clockbox .box .r{justify-content:center}
+#clockbox .tm{font-size:34px;line-height:40px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-top:16px;font-variant-numeric:tabular-nums}
+#clockbox .dt{font-size:12px;line-height:16px;color:var(--ink2);margin-top:4px}
 </style>
 </head>
 <body>
@@ -232,6 +249,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       <button id="bTouch">CALIBRATE TOUCH</button>
       <button id="bPresets">PRESETS</button>
       <button id="bUltra">ULTRA MODE</button>
+      <button id="bBackup">BACKUP</button>
     </div>
     <div class="sep"></div>
     <div class="acts"><button class="del" id="bReset">FACTORY RESET</button></div>
@@ -265,10 +283,6 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     </div>
   </div>
 </div>
-<div class="ovl" id="confirm"><div class="box">
-  <div class="h" id="cTitle">INSTALL</div>
-  <div class="r"><button id="cNo">CANCEL</button><button class="pri" id="cYes">INSTALL</button></div>
-</div></div>
 <div class="ovl" id="delbox"><div class="box">
   <div class="h" id="dTitle">DELETE</div>
   <div class="r"><button id="dNo">CANCEL</button><button class="pri danger" id="dYes">DELETE</button></div>
@@ -283,7 +297,13 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
 <div class="ovl" id="onetime"><div class="box">
   <div class="h" id="oTitle">ONE-TIME UPDATE</div>
   <div id="oSteps"></div>
-  <div class="r"><button id="oCancel">CANCEL</button></div>
+  <div class="r" id="oButtons"></div>
+</div></div>
+<div class="ovl" id="clockbox"><div class="box">
+  <div class="h">CLOCK SET</div>
+  <div class="tm" id="clkTime"></div>
+  <div class="dt" id="clkDate"></div>
+  <div class="r"><button id="clkClose">CLOSE</button></div>
 </div></div>
 <div class="ovl" id="presetbox"><div class="box">
   <div class="h">PRESETS</div>
@@ -324,7 +344,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   const $ = id => document.getElementById(id);
   const api = () => (window.pywebview && window.pywebview.api) || null;
   const picked = new Set();
-  let S = null, last = '', mode = 'confirm';
+  let S = null, last = '';
 
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   function call(name, ...a) { const p = api(); return p ? p[name](...a) : Promise.resolve(null); }
@@ -335,8 +355,8 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     S = s;
     $('ver').textContent = 'TINYSA UPDATER ' + s.version;
     const idle = !s.busy;
-    $('dot').className = 'dot ' + (s.connected ? 'on' : 'off');
-    $('conn').textContent = s.connected ? 'CONNECTED  ' + s.port : 'NOT CONNECTED';
+    $('dot').className = 'dot ' + (s.connected ? 'on' : s.in_dfu ? 'dfu' : 'off');
+    $('conn').textContent = s.connected ? 'CONNECTED  ' + s.port : s.in_dfu ? 'UPDATE MODE' : 'NOT CONNECTED';
     const m = s.connected ? s.model.split(' ') : [];
     setText('model', m.length ? 'TINYSA ' + m[0] : '');
     $('zs').textContent = m.slice(1).join(' ');
@@ -354,7 +374,8 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     for (const b of ['bClock', 'bTouch', 'bPresets', 'bUltra']) $(b).disabled = !idle || !s.connected;
     $('bConnect').disabled = !idle;
     $('bCheck').disabled = !idle;
-    $('bUpdate').disabled = !idle || !s.connected;
+    $('bUpdate').disabled = !idle || !(s.connected || s.in_dfu);
+    $('bBackup').disabled = !idle || !(s.connected || s.in_dfu);
     $('bUpdate').className = 'full' + (s.newer && idle ? ' pri' : '');
     $('bRefresh').disabled = !idle || !s.connected;
     $('folder').textContent = '\u200E' + s.folder + '\u200E'; $('folder').title = s.folder;
@@ -381,17 +402,40 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     $('status').className = 'status' + (s.error ? ' err' : '');
     const ot = s.onetime;
     $('onetime').classList.toggle('show', !!ot);
-    if (ot) {
-      const mark = {todo: '\u25CB', now: '\u25CF', done: '\u2713', fail: '\u2715'};
-      $('oTitle').textContent = ot.title;
-      $('oSteps').innerHTML = ot.steps.map(st =>
-        '<div class="step ' + st.state + '"><span class="m">' + mark[st.state] + '</span><span>' + esc(st.label) + '</span>' +
-        '<span class="x">' + esc(st.extra) + '</span></div>' +
-        (st.state === 'now' && st.hint ? '<div class="hint">' + esc(st.hint) + '</div>' : '')).join('');
-      const installing = ot.steps[4].state === 'now';
-      $('oCancel').textContent = (ot.done || ot.failed || !s.busy) ? 'CLOSE' : 'CANCEL';
-      $('oCancel').disabled = installing;
+    if (ot) drawCheck(ot, s);
+    $('clockbox').classList.toggle('show', !!s.clock);
+    if (s.clock) { $('clkTime').textContent = s.clock.time; $('clkDate').textContent = s.clock.date; }
+  }
+
+  // One checklist box for the install, the one-time update, the back up and the restore.
+  const MARK = {todo: '\u25CB', now: '\u25CF', done: '\u2713', fail: '\u2715'};
+  const GO = {install: 'INSTALL', onetime: 'START', backup: 'BACKUP', restore: 'RESTORE'};
+  const bullet = b => '<div class="bl' + (b[0] ? ' ' + b[0] : '') + '">' + esc(b[1]) + '</div>';
+  function drawCheck(ot, s) {
+    $('oTitle').textContent = ot.title;
+    $('oSteps').innerHTML = ot.steps.map(st => {
+      let v = esc(st.extra);
+      if (st.retry) v = '<span class="rt">\u21BB</span>' + (st.pct ? '<span class="pc bad">' + esc(st.pct) + '</span>' : '');
+      else if (st.pct) v = '<span class="pc">' + esc(st.pct) + '</span>';
+      const bl = [];
+      if (st.state === 'now' && st.hints.length && !st.plug) bl.push(...st.hints);
+      if (st.plug && (st.state === 'now' || st.state === 'fail')) bl.push([st.plug, 'KEEP PLUGGED IN']);
+      if (st.status) bl.push(st.status);
+      return '<div class="step ' + st.state + '"><span class="m">' + MARK[st.state] + '</span><span>' + esc(st.label) + '</span>' +
+        '<span class="x">' + v + '</span></div>' + (bl.length ? '<div class="hint">' + bl.map(bullet).join('') + '</div>' : '');
+    }).join('');
+    let btn;
+    if (ot.phase === 'confirm') {
+      btn = ot.kind === 'backup' ? [['oNo', 'CANCEL'], ['oOther', 'RESTORE'], ['oGo', 'BACKUP', 'pri']]
+        : ot.kind === 'restore' ? [['oOther', 'OTHER FILE'], ['oNo', 'CANCEL'], ['oGo', 'RESTORE', 'pri']]
+        : [['oNo', 'CANCEL'], ['oGo', GO[ot.kind], 'pri']];
+    } else btn = [['oNo', (ot.done || ot.failed || !s.busy) ? 'CLOSE' : 'CANCEL']];
+    const key = btn.map(b => b.join(':')).join('|');
+    if ($('oButtons').dataset.k !== key) {
+      $('oButtons').dataset.k = key;
+      $('oButtons').innerHTML = btn.map(b => '<button id="' + b[0] + '"' + (b[2] ? ' class="' + b[2] + '"' : '') + '>' + b[1] + '</button>').join('');
     }
+    $('oNo').disabled = !!ot.writing;
   }
 
   // The FILE column is as wide as its longest name (never cut off), at least 240 px, never wider than the card.
@@ -430,15 +474,15 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   $('bOpen').onclick = () => call('open_folder');
   $('bCopySel').onclick = () => call('copy', [...picked]);
   $('bCopyAll').onclick = () => call('copy', S.files.filter(f => f.copy).map(f => f.name));
-  $('bUpdate').onclick = async () => {
-    const t = await call('update_target');
-    if (t && (t.action === 'confirm' || t.action === 'onetime')) {
-      mode = t.action;
-      $('cTitle').textContent = (t.action === 'onetime' ? 'ONE-TIME UPDATE TO ' : 'INSTALL ') + t.version + '?';
-      $('cYes').textContent = t.action === 'onetime' ? 'START' : 'INSTALL';
-      $('confirm').classList.add('show');
-    }
-  };
+  $('bUpdate').onclick = () => call('update_target');
+  $('bBackup').onclick = () => call('backup_target');
+  $('oButtons').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.id === 'oGo') call('start');
+    else if (b.id === 'oOther') call('restore_target');
+    else call('cancel_one_time');
+  });
+  $('clkClose').onclick = () => call('clock_close');
   $('bDelete').onclick = () => {
     const names = [...picked];
     if (!names.length) return;
@@ -450,9 +494,6 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
   $('bReset').onclick = () => { $('rPresets').checked = false; $('rFiles').checked = false; $('resetbox').classList.add('show'); };
   $('rNo').onclick = () => $('resetbox').classList.remove('show');
   $('rYes').onclick = () => { $('resetbox').classList.remove('show'); call('reset', $('rPresets').checked, $('rFiles').checked); };
-  $('cNo').onclick = () => $('confirm').classList.remove('show');
-  $('cYes').onclick = () => { $('confirm').classList.remove('show'); call(mode === 'onetime' ? 'one_time_update' : 'update'); };
-  $('oCancel').onclick = () => call('cancel_one_time');
   // ---- PRESETS ----
   const SLOTS = ['STARTUP', '1', '2', '3', '4'];
   function pFill(rows) {

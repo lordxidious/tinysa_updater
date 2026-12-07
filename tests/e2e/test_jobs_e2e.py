@@ -26,9 +26,20 @@ class World:
                                     "http://x/tinySA4_v1.4-345-gf38c7d7.bin")
         self.downloads = 0
         self.unplugged = False
+        self.cycle_polls = None         # polls until the person has turned the tinySA off and on (update mode)
+
+    def cycle(self):
+        """Update mode: counts down while the person turns the tinySA off and on."""
+        if self.sim.in_dfu and self.cycle_polls is not None:
+            self.cycle_polls -= 1
+            if self.cycle_polls <= 0:
+                self.sim.in_dfu, self.cycle_polls = False, None
 
     def list_ports(self):
         if self.unplugged:
+            return []
+        if self.sim.in_dfu:                 # update mode: no serial port until turned off and on, or :leave
+            self.cycle()
             return []
         if self.sim.restarted_with and self.down_polls is None:
             self.down_polls = 0

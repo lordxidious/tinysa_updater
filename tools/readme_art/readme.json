@@ -29,13 +29,13 @@
   "big": {
    "icon": "download",
    "title": "Firmware update",
-   "text": "Checks the installed firmware against the newest release, downloads it, checks it and installs it over USB through the tinySA's own SD card update. Settings and calibration are kept.",
+   "text": "Checks the installed firmware against the newest release, downloads it, checks it and installs it over USB through the tinySA's own SD card update. Settings and calibration are kept. BACKUP saves and restores the whole flash.",
    "shot": "docs/shots/update.png",
    "crop": [
     0,
     0,
     1200,
-    660
+    690
    ]
   },
   "side": [
@@ -64,7 +64,7 @@
    {
     "icon": "usb",
     "title": "Plug and go",
-    "text": "Finds the tinySA when it is plugged in and sees when it is unplugged."
+    "text": "Finds the tinySA when it is plugged in, sees when it is unplugged or in update mode, and starts a transfer over once it is back."
    }
   ]
  },
@@ -175,7 +175,7 @@
     "A ZS407 on Windows 11, with every feature"
    ],
    [
-    "50",
+    "70",
     "Automated tests",
     "Unit and end-to-end tests, plus a lint check"
    ]
@@ -391,7 +391,7 @@
   ],
   [
    "status",
-   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 50 automated tests",
+   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 70 automated tests",
    "docs/TESTING.md"
   ],
   [
@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.11.exe",
+      "file": "tinySA Updater 1.0.12.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.11.exe"
+    "result": "tinySA Updater 1.0.12.exe"
    }
   ]
  },
@@ -986,8 +986,8 @@
     "cards": [
      {
       "icon": "test",
-      "name": "50 TESTS",
-      "text": "31 unit and 19 end-to-end tests against a simulated tinySA."
+      "name": "70 TESTS",
+      "text": "38 unit and 32 end-to-end tests against a simulated tinySA."
      },
      {
       "icon": "app",
@@ -1042,6 +1042,11 @@
       ],
       [
        "1.0.11 text, popups and spacing",
+       "Simulated tinySA",
+       "Not on Windows yet"
+      ],
+      [
+       "1.0.12 BACKUP, RESTORE, checklist boxes, update mode",
        "Simulated tinySA",
        "Not on Windows yet"
       ],

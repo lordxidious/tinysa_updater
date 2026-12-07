@@ -11,7 +11,7 @@ from pathlib import Path
 from tinysa_updater import APP_NAME, APP_VERSION
 from tinysa_updater.ui.controller import Controller
 
-PIN = (1200, 660)        # the smallest page every screen shows whole in (tests/e2e/test_page_e2e.py proves it)
+PIN = (1200, 690)        # the size the window is locked to: every screen shows whole in it (tests/e2e/test_page_e2e.py)
 TASKBAR = 48             # room left for the taskbar on a small screen
 # the window cannot be resized: pywebview's resizable=False gives a FixedSingle form, a caption with no sizing border
 # (winuser.h: WS_CAPTION 0x00C00000, WS_SYSMENU 0x00080000, WS_MINIMIZEBOX 0x00020000)
@@ -92,6 +92,18 @@ class Bridge:
 
     def cancel_one_time(self):
         return self._c.cancel_one_time()
+
+    def start(self):
+        return self._c.start()
+
+    def backup_target(self):
+        return self._c.backup_target()
+
+    def restore_target(self):
+        return self._c.restore_target()
+
+    def clock_close(self):
+        return self._c.clock_close()
 
     def refresh(self):
         return self._c.refresh()

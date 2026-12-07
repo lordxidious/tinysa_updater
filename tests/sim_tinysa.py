@@ -33,6 +33,8 @@ class SimTinySA:
         self.touch_done = False
         self.config_saved = 0
         self.has_ultra = True              # False: firmware without the ultra command
+        self.has_reset_dfu = True          # False: firmware whose reset ignores "dfu" (restarts normally)
+        self.in_dfu = False                # True after reset dfu: no serial port until it is turned off and on
 
     # ---- commands ----------------------------------------------------------------------
 
@@ -47,7 +49,7 @@ class SimTinySA:
             return b"ch> "
         cmd, a = args[0], args[1:]
         known = {"version", "vbat", "sd_list", "sd_read", "sd_delete", "info", "recall", "save",
-                 "time", "touchcal", "saveconfig", "sweep", "rbw", "attenuate", "lna", "ultra"}
+                 "time", "touchcal", "saveconfig", "sweep", "rbw", "attenuate", "lna", "ultra", "reset"}
         if self.sd_update:
             known |= {"usbdisk", "fwupdate"}
         if cmd == "ultra" and not self.has_ultra:
@@ -63,6 +65,13 @@ class SimTinySA:
 
     def c_version(self, a):
         return f"{self.version}\r\nHW Version:{HW[self.hw]} max2871\r\nch> ".encode()
+
+    def c_reset(self, a):
+        # main.c cmd_reset: "reset dfu" prints its line and enters update mode; otherwise a plain restart
+        if a == ["dfu"] and self.has_reset_dfu:
+            self.in_dfu = True
+            return b"Performing reset to DFU mode\r\n"
+        return b"Performing reset\r\n"
 
     def c_info(self, a):
         return b"tinySA ULTRA\r\nch> "
@@ -231,7 +240,8 @@ class SimSerial:
                 if reply is None:
                     continue
                 self.out += reply
-                if reply.endswith(b"restarts when done\r\n"):
+                if reply.endswith((b"restarts when done\r\n", b"Performing reset to DFU mode\r\n",
+                                   b"Performing reset\r\n")):
                     self.dead = True
             elif c >= 0x20 and len(self.line) < 47:
                 self.line.append(c)

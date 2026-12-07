@@ -82,8 +82,15 @@ def check_latest(env: Env) -> firmware.Release:
     return env.latest_release()
 
 
-def update_firmware(s: Session, log=None, progress=None) -> str:
-    """Run the whole update. Returns the version text the tinySA reports afterwards."""
+def update_firmware(s: Session, log=None, progress=None, step=None, wait_back=None) -> str:
+    """Run the whole update. Returns the version text the tinySA reports afterwards.
+
+    step(i, state, **fields) marks the install checklist (checklist.INSTALL: 0 installed firmware, 1 firmware file,
+    2 USB disk mode, 3 copy to SD card, 4 file check, 5 install, 6 confirm version). wait_back() is called when the
+    tinySA goes away while the file is copied: it returns once the tinySA is connected again, and the copy starts
+    over from USB disk mode.
+    """
+    mark = step or (lambda *a, **k: None)
     env = s.env
     info = s.info or s.connect()
     if not info.sd_update:
@@ -102,32 +109,56 @@ def update_firmware(s: Session, log=None, progress=None) -> str:
 
     _say(log, f"Downloading {rel.filename}")
     data = env.download(rel)
-    _say(log, f"Download checked ({len(data):,} bytes)")
+    mark(1, "done", extra=dev.version_label(rel.version).upper())
 
-    t = s.tinysa
-    before = env.removable_letters()
-    _say(log, "Switching the tinySA to USB DISK mode")
-    t.usbdisk(True)
-    try:
+    while True:
+        t = s.tinysa
+        before = env.removable_letters()
+        mark(2, "now")
+        _say(log, "Switching the tinySA to USB DISK mode")
+        t.usbdisk(True)
         try:
-            root = env.wait_for_drive(before, timeout=env.usbdisk_timeout)
-        except TimeoutError:
-            raise JobError("The SD card did not show up as a drive. Check that a card is in "
-                           "the tinySA, then try again.") from None
-        _say(log, f"SD card is drive {root[:2]}")
-        target = Path(root) / dev.SD_FW_NAME
-        _write_verified(target, data)
-        _say(log, f"Copied {dev.SD_FW_NAME} to the SD card")
-    finally:
-        _usbdisk_off(t, env)
+            try:
+                root = env.wait_for_drive(before, timeout=env.usbdisk_timeout)
+            except TimeoutError:
+                raise JobError("The SD card did not show up as a drive. Check that a card is in "
+                               "the tinySA, then try again.") from None
+            mark(2, "done")
+            mark(3, "now", plug="on", pct="0%", retry=False)
+            _say(log, "Copying the firmware to the SD card")
+            target = Path(root) / dev.SD_FW_NAME
+
+            def pct(a, b):
+                mark(3, None, pct=f"{a * 100 // b}%")
+                if progress:
+                    progress(a, b)
+
+            try:
+                _write_verified(target, data, pct)
+            except JobError:
+                if wait_back is None or Path(root).exists():
+                    raise
+                mark(3, None, plug="off", retry=True)        # unplugged while copying: wait, then start over
+                s.close()
+                wait_back()
+                mark(3, None, plug="on", retry=False, pct="")
+                continue
+            mark(3, "done", plug="", pct="100%")
+        finally:
+            if s.tinysa:
+                _usbdisk_off(s.tinysa, env)
+        break
     _say(log, "Left USB DISK mode")
 
+    mark(4, "now")
     _say(log, "The tinySA is checking the file")
     try:
         t.fw_check()
     except dev.FwCheckError as e:
         raise JobError(f"The tinySA refused the file: {e}") from None
-    _say(log, "File check passed. Installing, don't unplug the tinySA")
+    mark(4, "done")
+    mark(5, "now")
+    _say(log, "Installing, don't unplug the tinySA")
     try:
         t.fw_flash()
     except dev.FwCheckError as e:
@@ -136,6 +167,8 @@ def update_firmware(s: Session, log=None, progress=None) -> str:
 
     _say(log, "Waiting for the tinySA to restart")
     info2 = _reconnect_after_restart(s, env, progress)
+    mark(5, "done")
+    mark(6, "now")
     if info2.version != rel.version:
         raise JobError(f"The tinySA restarted with {dev.version_label(info2.version)} instead "
                        f"of {dev.version_label(rel.version)}. Run Update Firmware again.")
@@ -144,14 +177,21 @@ def update_firmware(s: Session, log=None, progress=None) -> str:
         _say(log, f"Removed {dev.SD_FW_NAME} from the SD card")
     except LinkError:
         _say(log, f"Could not remove {dev.SD_FW_NAME} from the SD card (harmless)")
+    mark(6, "done", extra=dev.version_label(info2.version).upper())
     _say(log, f"Done: the tinySA runs {dev.version_label(info2.version)}")
     return info2.version_text
 
 
-def _write_verified(path: Path, data: bytes) -> None:
+CHUNK = 16 * 1024
+
+
+def _write_verified(path: Path, data: bytes, progress=None) -> None:
     try:
         with open(path, "wb") as f:
-            f.write(data)
+            for i in range(0, len(data), CHUNK):
+                f.write(data[i:i + CHUNK])
+                if progress:
+                    progress(min(i + CHUNK, len(data)), len(data))
             f.flush()
             os.fsync(f.fileno())
         if path.read_bytes() != data:
@@ -160,6 +200,17 @@ def _write_verified(path: Path, data: bytes) -> None:
     except OSError as e:
         raise JobError(f"Can't write to the SD card ({e}). Check that the card is not "
                        "full or write protected.") from e
+
+
+def leave_usbdisk(env: Env, port: str) -> None:
+    """A tinySA plugged back in while it was in USB DISK mode is still in it: its console takes "usbdisk off"
+    (main.c: the console stays up in USB DISK mode since v1.4-252), so connect can read it again."""
+    link = Link(env.open_stream(port))
+    try:
+        link.sync()
+        link.command("usbdisk off")
+    finally:
+        link.close()
 
 
 def _usbdisk_off(t: dev.TinySA, env: Env) -> None:

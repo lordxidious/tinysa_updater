@@ -318,3 +318,73 @@ def test_a_failed_windows_device_check_is_an_empty_list(monkeypatch):
     r = dfu.Runner(Path("dfu-util-static.exe"))
     assert r.pnp_states() == []
     assert r.driverless_present() is False and r.other_driver_present() is False
+
+
+# ---- 1.0.12: backup files, the checklist boxes and the clock popup ------------------------------
+
+def test_backup_version_from_inside_then_from_the_name(tmp_path):
+    from tinysa_updater import dfu
+    inside = tmp_path / "anything.bin"
+    inside.write_bytes(b"\xff" * 300 + b"tinySA4_v1.4-345-gf38c7d7\0" + b"\xff" * 300)
+    assert dfu.backup_version(inside) == "V1.4-345"
+    rx = tmp_path / "x.bin"
+    rx.write_bytes(b"\0" * 64 + b"tinySA4_RX-1.0.1\0")
+    assert dfu.backup_version(rx) == "RX-1.0.1"
+    named = tmp_path / "tinySA backup v1.4-300 2026-12-06 140509.bin"
+    named.write_bytes(b"\0" * 1024)
+    assert dfu.backup_version(named) == "V1.4-300"
+    bare = tmp_path / "tinySA backup 2026-12-06 140509.bin"
+    bare.write_bytes(b"\0" * 1024)
+    assert dfu.backup_version(bare) == ""
+
+
+def test_check_backup_size_and_sha256(tmp_path):
+    from tinysa_updater import dfu
+    p = tmp_path / "b.bin"
+    p.write_bytes(b"\1" * dfu.FLASH_SIZE)
+    assert ".sha256 is missing" in dfu.check_backup(p)
+    p.with_name(p.name + ".sha256").write_text(dfu.sha256(p.read_bytes()) + "  b.bin\n")
+    assert dfu.check_backup(p) == ""
+    p.write_bytes(b"\2" * dfu.FLASH_SIZE)
+    assert "damaged" in dfu.check_backup(p)
+    p.write_bytes(b"\2" * 100)
+    assert "not a whole" in dfu.check_backup(p)
+
+
+def test_count_in_list_counts_devices_not_alt_settings():
+    from tinysa_updater import dfu
+    two_alts = ('Found DFU: [0483:df11] ver=2200, devnum=5, path="1-4", alt=1, name="@Option Bytes"\n'
+                'Found DFU: [0483:df11] ver=2200, devnum=5, path="1-4", alt=0, name="@Internal Flash"\n')
+    assert dfu.count_in_list(two_alts) == 1
+    assert dfu.count_in_list(two_alts + two_alts.replace('"1-4"', '"1-5"')) == 2
+    assert dfu.count_in_list("dfu-util 0.9\n") == 0
+
+
+def test_same_unit_compares_the_config_area():
+    from tinysa_updater import dfu
+    off = dfu.CONFIG_START - dfu.FLASH_START
+    img = bytearray(dfu.FLASH_SIZE)
+    img[off:off + dfu.CONFIG_SIZE] = b"\x42" * dfu.CONFIG_SIZE
+    assert dfu.same_unit(bytes(img), b"\x42" * dfu.CONFIG_SIZE)
+    assert not dfu.same_unit(bytes(img), b"\x41" * dfu.CONFIG_SIZE)
+    assert not dfu.same_unit(bytes(img), b"")
+
+
+def test_checklists_have_seven_steps_and_bullets():
+    from tinysa_updater.ui import checklist as ck
+    for kind in ("install", "onetime", "backup", "restore"):
+        assert len(ck.new(kind, "T")["steps"]) == 7
+    c = ck.new("onetime", "T")
+    mode = c["steps"][ck.find(c, "UPDATE MODE")]
+    assert mode["hints"] == [["off", "TURN TINYSA OFF"], ["", "HOLD JOG WHEEL IN"], ["on", "TURN ON"]]
+    ck.set_step(c, 5, "now", pct="45%", plug="on")
+    ck.fail_running(c)
+    assert c["failed"] and c["steps"][5]["state"] == "fail" and c["steps"][5]["retry"]
+    assert c["steps"][6]["state"] == "todo"
+
+
+def test_clock_parts_for_the_popup():
+    from tinysa_updater.ui import checklist as ck
+    assert ck.clock_parts("2026/12/06 23:41:07") == ("23:41:07", "SUN 2026-12-06")
+    assert ck.clock_parts("2026/12/05 09:07:42") == ("09:07:42", "SAT 2026-12-05")
+    assert ck.clock_parts("garbled") == ("garbled", "")

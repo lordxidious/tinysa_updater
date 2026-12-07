@@ -1,4 +1,5 @@
-"""The one-time update for firmware too old for the SD card update: USB DFU (update mode).
+"""USB DFU (update mode): the one-time update for firmware too old for the SD card update, the backup and the
+restore.
 
 Tools, packed inside the app (tinysa_updater/bundled, licenses in bundled/licenses) and copied to the app's
 cache folder to run, each checked against its SHA-256 (downloaded only if a packed copy is ever damaged):
@@ -9,6 +10,9 @@ cache folder to run, each checked against its SHA-256 (downloaded only if a pack
                        devices without a driver listed, closes itself when the driver is installed.
 In update mode the tinySA shows up as USB VID 0483 PID DF11 (the STM32 system bootloader).
 dfu-util writes only the pages the firmware covers, so the settings and calibration stay.
+Backup: dfu-util -s 0x08000000:262144 -U reads the whole 256 KB flash (STM32F303xC.ld: flash0 240k at 0x08000000,
+then the 16k config and calibration area at 0x0803C000); the upload length after the address is a dfu-util
+DfuSe option since 0.7. Restore writes that whole image back with :leave, so the tinySA restarts by itself.
 """
 
 from __future__ import annotations
@@ -42,7 +46,13 @@ trim_whitespaces = true
 default_driver = 0
 extract_only = false
 """
-PROGRESS_RE = re.compile(r"Download\s*\[[^\]]*\]\s*(\d+)%")
+FLASH_START = 0x08000000
+FLASH_SIZE = 256 * 1024
+CONFIG_START = 0x0803C000             # nanovna.h SAVE_CONFIG_ADDR (TINYSA4): config and calibration, one per unit
+CONFIG_SIZE = 2 * 0x800               # SAVE_CONFIG_SIZE: FLASH_PAGESIZE*2; the presets after it are left out
+PROGRESS_RE = re.compile(r"(?:Download|Upload)\s*\[[^\]]*\]\s*(\d+)%")
+VERSION_RE = re.compile(rb"tinySA4_(v\d+\.\d+-\d+|RX-\d+\.\d+\.\d+)")
+NAME_VERSION_RE = re.compile(r"(v\d+\.\d+-\d+|RX-\d+\.\d+\.\d+)", re.IGNORECASE)
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -142,7 +152,16 @@ class Runner:
         os.startfile(str(zadig), "open", "", str(zadig.parent))  # noqa: S606
 
     def flash(self, image: Path, progress=None) -> tuple[int, str]:
-        cmd = [str(self.dfu_util), "-d", DFU_ID, "-a", "0", "-s", "0x08000000:leave", "-D", str(image)]
+        return self._run([str(self.dfu_util), "-d", DFU_ID, "-a", "0", "-s", "0x08000000:leave", "-D", str(image)],
+                         progress)
+
+    def upload(self, out: Path, progress=None, start: int = FLASH_START, length: int = FLASH_SIZE) -> tuple[int, str]:
+        """The flash (or one area of it) into out, a new file: dfu-util will not write over one. The tinySA stays in
+        update mode."""
+        return self._run([str(self.dfu_util), "-d", DFU_ID, "-a", "0", "-s", "0x%08X:%d" % (start, length),
+                          "-U", str(out)], progress)
+
+    def _run(self, cmd: list[str], progress=None) -> tuple[int, str]:
         try:
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
         except OSError as e:
@@ -168,3 +187,61 @@ def flash_ok(rc: int, out: str) -> bool:
     """dfu-util 0.9 can return an error after the jump to the new firmware (:leave) even though the download
     finished; the version check after the restart is the real proof."""
     return rc == 0 or "File downloaded successfully" in out
+
+
+def count_in_list(text: str) -> int:
+    """How many devices are in update mode: dfu-util -l prints one line per device and alt setting, with its path."""
+    paths = set()
+    for ln in text.lower().splitlines():
+        if f"[{DFU_ID}]" in ln:
+            m = re.search(r'path="([^"]*)"', ln)
+            paths.add(m.group(1) if m else ln)
+    return len(paths)
+
+
+def check_backup(path: Path) -> str:
+    """'' when path is a whole backup this app made: 256 KB, with a .sha256 file next to it that matches."""
+    try:
+        data = path.read_bytes()
+    except OSError as e:
+        return f"Can't read {path.name} ({e.strerror or e})."
+    if len(data) != FLASH_SIZE:
+        return f"{path.name} is not a whole tinySA backup ({len(data):,} of {FLASH_SIZE:,} bytes)."
+    side = path.with_name(path.name + ".sha256")
+    try:
+        want = side.read_text(encoding="ascii", errors="replace").split()[:1]
+    except OSError:
+        return f"{side.name} is missing. Pick a backup this app made, with its .sha256 file next to it."
+    if want != [sha256(data)]:
+        return f"{path.name} does not match its SHA-256. The file is damaged."
+    return ""
+
+
+def backup_version(path: Path, data: bytes | None = None) -> str:
+    """The firmware version a backup holds, read from inside it (the version string every firmware build carries);
+    when that is not found, the version in the file name. '' when neither has one."""
+    if data is None:
+        try:
+            data = path.read_bytes()
+        except OSError:
+            data = b""
+    m = VERSION_RE.search(data)
+    if m:
+        return m.group(1).decode("ascii").upper()
+    m = NAME_VERSION_RE.search(path.name)
+    return m.group(1).upper() if m else ""
+
+
+def same_unit(backup: bytes, config: bytes) -> bool:
+    """The tinySA's config and calibration area is the one in the backup: the same unit. A failed install never
+    writes there (the firmware ends before it), so a stuck tinySA still holds it."""
+    off = CONFIG_START - FLASH_START
+    return len(config) == CONFIG_SIZE and backup[off:off + CONFIG_SIZE] == config
+
+
+def upload_ok(rc: int, path: Path) -> bool:
+    """The backup is whole: dfu-util finished and the file holds every byte of the flash."""
+    try:
+        return rc == 0 and path.stat().st_size == FLASH_SIZE
+    except OSError:
+        return False
