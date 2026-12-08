@@ -1,6 +1,7 @@
 """The one place that knows how to build tinySA Updater with PyInstaller. tools/builder.py calls this.
 
-  python tools/build.py              build dist/tinySA Updater <version>.exe
+  python tools/build.py              build dist/tinySA Updater <version>/tinySA Updater <version>.exe, one folder
+                                     with its _internal folder, so nothing unpacks to a temp folder at start
   python tools/build.py --dry-run    print the PyInstaller command and run nothing
   python tools/build.py --print-name print the app name (without .exe) and exit
 
@@ -40,7 +41,7 @@ def app_name(version):
 
 def command(version):
     sep = ";" if os.name == "nt" else ":"
-    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
            "--name", app_name(version),
            "--icon", os.path.join(ROOT, ICON),
            "--paths", ROOT,

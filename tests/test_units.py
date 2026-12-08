@@ -418,3 +418,47 @@ def test_zadig_process_structure_matches_windows():
     if ctypes.sizeof(ctypes.c_void_p) == 8:
         assert ctypes.sizeof(winproc.SHELLEXECUTEINFOW) == 112
     assert winproc.Process(None).running() is None
+
+
+def _builder():
+    """tools/builder.py, loaded the way build.bat runs it."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("builder", Path(__file__).resolve().parents[1] / "tools" / "builder.py")
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    return b
+
+
+def test_install_app_puts_the_onedir_build_in_place_of_the_old_app(tmp_path, monkeypatch):
+    b = _builder()
+    inst = tmp_path / "Programs" / "tinySA Updater"
+    (inst / "_internal").mkdir(parents=True)
+    (inst / "_internal" / "old.pyd").write_bytes(b"old")
+    (inst / "tinySA Updater 1.0.0.exe").write_bytes(b"the old one-file app")
+    new = tmp_path / "dist" / "tinySA Updater 9.9.9"
+    (new / "_internal").mkdir(parents=True)
+    (new / "_internal" / "base_library.zip").write_bytes(b"new")
+    (new / "tinySA Updater 9.9.9.exe").write_bytes(b"exe")
+    seen = {}
+
+    def shortcut(cmd, env=None, **kw):
+        seen["target"] = env["TSA_TARGET"]
+        return 0
+
+    monkeypatch.setattr(b, "INSTALL_DIR", str(inst))
+    monkeypatch.setattr(b.subprocess, "call", shortcut)
+    log = tmp_path / "log.txt"
+    assert b.install_app(str(new), str(log), b.Paint(False)) == ""
+    assert {p.name for p in inst.iterdir()} == {"tinySA Updater 9.9.9.exe", "_internal", "licenses"}
+    assert [p.name for p in (inst / "_internal").iterdir()] == ["base_library.zip"]
+    assert (inst / "licenses" / "NOTICE.txt").is_file()                # the licenses stay next to the exe
+    assert seen["target"] == str(inst / "tinySA Updater 9.9.9.exe")            # the Desktop shortcut opens the new exe
+
+    (inst / "tinySA Updater 1.0.0.exe").write_bytes(b"still open")
+
+    def in_use(p):
+        raise PermissionError(p)
+
+    monkeypatch.setattr(b.os, "remove", in_use)
+    open_msg = "FAILED · TINYSA UPDATER IS OPEN · CLOSE IT AND RUN SETUP AGAIN"
+    assert b.install_app(str(new), str(log), b.Paint(False)) == open_msg

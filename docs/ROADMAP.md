@@ -9,6 +9,7 @@
 
 ## Done
 
+- 1.0.14: The app is built as one folder, the exe and its `_internal` folder, instead of one file that unpacks itself to a temp folder at every start, which Windows Defender flagged as a threat. setup.bat installs the whole folder in place of the old app.
 - 1.0.13: Zadig opens only when OPEN ZADIG is pressed. USB DRIVER shows what to do in Zadig as five bullets, each turning green when the app sees it happen, and finishes only once Zadig has closed with the driver installed. No in the Windows prompt, or Zadig closed without the driver, fails the step.
 - 1.0.12: One checklist box, the same size, for install, one-time update, back up and restore, with INSTALLED FIRMWARE first. Percentages, a KEEP PLUGGED IN bullet that turns red when unplugged, a return mark where a transfer stopped, and a red cross on a failed step. BACKUP saves the whole flash with its version in the name; RESTORE reads the version from inside the file. UPDATE MODE shows in the header when a tinySA is in update mode. SET CLOCK shows the time set in its own box. No success messages, only errors and progress. The window is 1200 x 690.
 - 1.0.11: Shorter text everywhere. Popups fit their text: the install and delete boxes are just the question and two buttons, and the Ultra mode limits are a bullet list with GHz and dBm in their own case. Status lines that repeat what the window already shows are gone, and SAVE TO stays at the bottom. One spacing scale for every panel and popup.

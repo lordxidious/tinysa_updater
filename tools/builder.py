@@ -307,12 +307,12 @@ def act_build(s, paint):
             return "FAILED · PIP COULD NOT INSTALL THE BUILD TOOLS · SEE " + rel
     if not run_step("App", [sys.executable, os.path.join(ROOT, "tools", "build.py")], log, paint):
         return "FAILED · THE BUILD STOPPED · SEE " + rel
-    name = BUILD.app_name(version) + ".exe"
-    path = os.path.join(DIST_DIR, name)
+    name = BUILD.app_name(version)
+    path = os.path.join(DIST_DIR, name, name + ".exe")
     if not os.path.exists(path):
-        return "FAILED · THE BUILD ENDED BUT %s IS MISSING · SEE %s" % (name, rel)
+        return "FAILED · THE BUILD ENDED BUT %s.exe IS MISSING · SEE %s" % (name, rel)
     print(row_line("Full log", caps(rel)))
-    return "BUILD DONE · DIST%s%s · %s" % (os.sep, name, human(os.path.getsize(path)))
+    return "BUILD DONE · DIST%s%s · %s" % (os.sep, name, human(_size(os.path.dirname(path))))
 
 
 # ---------------------------------------------------------------- [2] run from source
@@ -563,24 +563,29 @@ def shortcut_cmd():
     return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps]
 
 
-def install_app(exe, log, paint):
-    """Copy the built app to LOCALAPPDATA\\Programs\\tinySA Updater (so CLEAN OLD BUILDS never breaks it) and put
-    its shortcut on the Desktop."""
+def install_app(app_dir, log, paint):
+    """Copy the built app folder (the exe and its _internal folder) to LOCALAPPDATA\\Programs\\tinySA Updater, so CLEAN
+    OLD BUILDS never breaks it, and put its shortcut on the Desktop. Returns "" or what stopped it."""
     os.makedirs(INSTALL_DIR, exist_ok=True)
-    for old in os.listdir(INSTALL_DIR):                 # one app there: the newest
-        if old.lower().startswith("tinysa updater") and old.lower().endswith(".exe"):
-            try:
-                os.remove(os.path.join(INSTALL_DIR, old))
-            except OSError:
-                pass
-    target = os.path.join(INSTALL_DIR, os.path.basename(exe))
-    shutil.copy2(exe, target)
+    try:
+        for old in os.listdir(INSTALL_DIR):             # one app there: the newest
+            p_ = os.path.join(INSTALL_DIR, old)
+            if old.lower().startswith("tinysa updater") and old.lower().endswith(".exe"):
+                os.remove(p_)
+            elif old == "_internal" and os.path.isdir(p_) and not os.path.islink(p_):
+                shutil.rmtree(p_)
+        shutil.copytree(app_dir, INSTALL_DIR, dirs_exist_ok=True)
+    except OSError:
+        return "FAILED · TINYSA UPDATER IS OPEN · CLOSE IT AND RUN SETUP AGAIN"
+    target = os.path.join(INSTALL_DIR, os.path.basename(app_dir) + ".exe")
     shutil.copytree(os.path.join(ROOT, BUILD.BUNDLED, "licenses"), os.path.join(INSTALL_DIR, "licenses"),
                     dirs_exist_ok=True)                 # the license texts of the tools packed in the app
     print(row_line("Installed", paint.good(_fit(target, max(20, box_width() - 32)))))
     env = dict(os.environ, TSA_TARGET=target)
-    return run_step("Desktop shortcut", shortcut_cmd(), log, paint,
-                    call=lambda cmd, **kw: subprocess.call(cmd, env=env, **kw))
+    if not run_step("Desktop shortcut", shortcut_cmd(), log, paint,
+                    call=lambda cmd, **kw: subprocess.call(cmd, env=env, **kw)):
+        return "FAILED · COULD NOT MAKE THE DESKTOP SHORTCUT · SEE " + rel_path(log)
+    return ""
 
 
 def act_setup(s, paint):
@@ -610,9 +615,9 @@ def act_setup(s, paint):
     result = act_build(s, paint)
     if result.startswith("FAILED"):
         return result
-    exe = os.path.join(DIST_DIR, BUILD.app_name(s["version"]) + ".exe")
-    if not install_app(exe, log, paint):
-        return "FAILED · COULD NOT MAKE THE DESKTOP SHORTCUT · SEE " + rel
+    failed = install_app(os.path.join(DIST_DIR, BUILD.app_name(s["version"])), log, paint)
+    if failed:
+        return failed
     return "SETUP DONE · OPEN TINYSA UPDATER FROM THE DESKTOP"
 
 

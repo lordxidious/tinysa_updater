@@ -4,7 +4,7 @@ What has been proven, and on what hardware.
 
 ## At a Glance
 
-- 76 tests: 40 unit tests, 10 end-to-end tests of the update and copy steps, 12 end-to-end tests of back up, restore, update mode, an unplugged transfer and Zadig, and 14 end-to-end tests of the page, all against a simulated tinySA.
+- 77 tests: 41 unit tests, 10 end-to-end tests of the update and copy steps, 12 end-to-end tests of back up, restore, update mode, an unplugged transfer and Zadig, and 14 end-to-end tests of the page, all against a simulated tinySA.
 - The page tests drive the real page in Edge on Windows and Chrome on Linux, and check that nothing is cut off and every button fits.
 - Ruff checks the code before the tests run.
 
