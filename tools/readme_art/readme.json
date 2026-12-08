@@ -513,8 +513,8 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.14.exe",
-      "note": "One folder. Windows 10 or 11, 64-bit."
+      "file": "tinySA Updater 1.0.15.exe",
+      "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
    },
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.14.exe"
+    "result": "tinySA Updater 1.0.15.exe"
    }
   ]
  },
@@ -1165,6 +1165,38 @@
       [
        "The touch calibration did not finish",
        "Press CALIBRATE TOUCH and tap both corners."
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Windows Defender Flags the App",
+    "lead": "Trojan, \"executes commands from an attacker\": a false positive. In Windows Security, open Protection history, pick it and press Restore.",
+    "table": {
+     "cols": [
+      "WHY IT IS FALSE",
+      "PROOF"
+     ],
+     "widths": [
+      0.32,
+      0.68
+     ],
+     "rows": [
+      [
+       "Built on your PC",
+       "setup.bat builds the app from the source in this repo. Nothing prebuilt is downloaded."
+      ],
+      [
+       "PyInstaller says so",
+       "PyInstaller's team: antivirus hits on its apps are false positives, to be reported to the antivirus maker. github.com/pyinstaller/pyinstaller, .github/ISSUE_TEMPLATE/antivirus.md"
+      ],
+      [
+       "Windowed apps",
+       "PyInstaller: windowed apps like this one are flagged more often, only because malware built with PyInstaller uses that mode too."
+      ],
+      [
+       "Tell Microsoft",
+       "microsoft.com/wdsi/filesubmission, \"Incorrectly detected as malware\"."
       ]
      ]
     }

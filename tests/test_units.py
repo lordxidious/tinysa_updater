@@ -429,16 +429,15 @@ def _builder():
     return b
 
 
-def test_install_app_puts_the_onedir_build_in_place_of_the_old_app(tmp_path, monkeypatch):
+def test_install_app_puts_the_one_file_exe_in_place_of_the_old_app(tmp_path, monkeypatch):
     b = _builder()
     inst = tmp_path / "Programs" / "tinySA Updater"
-    (inst / "_internal").mkdir(parents=True)
+    (inst / "_internal").mkdir(parents=True)                           # left by the one-folder build
     (inst / "_internal" / "old.pyd").write_bytes(b"old")
-    (inst / "tinySA Updater 1.0.0.exe").write_bytes(b"the old one-file app")
-    new = tmp_path / "dist" / "tinySA Updater 9.9.9"
-    (new / "_internal").mkdir(parents=True)
-    (new / "_internal" / "base_library.zip").write_bytes(b"new")
-    (new / "tinySA Updater 9.9.9.exe").write_bytes(b"exe")
+    (inst / "tinySA Updater 1.0.0.exe").write_bytes(b"the old app")
+    (tmp_path / "dist").mkdir()
+    new = tmp_path / "dist" / "tinySA Updater 9.9.9.exe"
+    new.write_bytes(b"exe")
     seen = {}
 
     def shortcut(cmd, env=None, **kw):
@@ -449,8 +448,7 @@ def test_install_app_puts_the_onedir_build_in_place_of_the_old_app(tmp_path, mon
     monkeypatch.setattr(b.subprocess, "call", shortcut)
     log = tmp_path / "log.txt"
     assert b.install_app(str(new), str(log), b.Paint(False)) == ""
-    assert {p.name for p in inst.iterdir()} == {"tinySA Updater 9.9.9.exe", "_internal", "licenses"}
-    assert [p.name for p in (inst / "_internal").iterdir()] == ["base_library.zip"]
+    assert {p.name for p in inst.iterdir()} == {"tinySA Updater 9.9.9.exe", "licenses"}
     assert (inst / "licenses" / "NOTICE.txt").is_file()                # the licenses stay next to the exe
     assert seen["target"] == str(inst / "tinySA Updater 9.9.9.exe")            # the Desktop shortcut opens the new exe
 

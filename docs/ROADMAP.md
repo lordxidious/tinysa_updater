@@ -9,6 +9,7 @@
 
 ## Done
 
+- 1.0.15: The app is one exe again. Windows Defender can flag it as a Trojan; that is a false positive, explained with its proof in Troubleshooting. setup.bat removes the `_internal` folder 1.0.14 left in the install folder.
 - 1.0.14: The app is built as one folder, the exe and its `_internal` folder, instead of one file that unpacks itself to a temp folder at every start, which Windows Defender flagged as a threat. setup.bat installs the whole folder in place of the old app.
 - 1.0.13: Zadig opens only when OPEN ZADIG is pressed. USB DRIVER shows what to do in Zadig as five bullets, each turning green when the app sees it happen, and finishes only once Zadig has closed with the driver installed. No in the Windows prompt, or Zadig closed without the driver, fails the step.
 - 1.0.12: One checklist box, the same size, for install, one-time update, back up and restore, with INSTALLED FIRMWARE first. Percentages, a KEEP PLUGGED IN bullet that turns red when unplugged, a return mark where a transfer stopped, and a red cross on a failed step. BACKUP saves the whole flash with its version in the name; RESTORE reads the version from inside the file. UPDATE MODE shows in the header when a tinySA is in update mode. SET CLOCK shows the time set in its own box. No success messages, only errors and progress. The window is 1200 x 690.

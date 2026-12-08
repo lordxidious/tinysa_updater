@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.14 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.15 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.14. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.15. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -194,6 +194,9 @@ story = [
 
     KeepTogether([Paragraph("6. If Something Goes Wrong", h2), table([
         ["What You See", "What To Do"],
+        [Paragraph("Windows Defender says Trojan", small),
+         Paragraph("A false positive: setup.bat builds the app on this PC from its source. In Windows Security, "
+                   "Protection history, press Restore. The proof is in docs/TROUBLESHOOTING.md.", small)],
         [Paragraph("COMx is in use by another program", small),
          Paragraph("Close tinySA-App or any other program using the tinySA, then press CONNECT.", small)],
         [Paragraph("The SD card did not show up as a drive", small),
@@ -217,8 +220,7 @@ story = [
     P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9, the shorter "
       "text, simpler popups and even spacing of 1.0.11, and everything new in 1.0.12: BACKUP and RESTORE, the "
       "checklist boxes, unplug and start over, UPDATE MODE at the top left and the CLOCK SET box, and new in 1.0.13: "
-      "OPEN ZADIG and its checked bullets, and the wait for Zadig to close, and new in 1.0.14: the one-folder build "
-      "and its install."),
+      "OPEN ZADIG and its checked bullets, and the wait for Zadig to close."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 
