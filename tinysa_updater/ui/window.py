@@ -105,6 +105,9 @@ class Bridge:
     def clock_close(self):
         return self._c.clock_close()
 
+    def zadig_open(self):
+        return self._c.zadig_open()
+
     def refresh(self):
         return self._c.refresh()
 

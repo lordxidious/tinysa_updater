@@ -377,6 +377,10 @@ def test_checklists_have_seven_steps_and_bullets():
     c = ck.new("onetime", "T")
     mode = c["steps"][ck.find(c, "UPDATE MODE")]
     assert mode["hints"] == [["off", "TURN TINYSA OFF"], ["", "HOLD JOG WHEEL IN"], ["on", "TURN ON"]]
+    driver = c["steps"][ck.find(c, "USB DRIVER (ONE TIME)")]
+    assert [h[1] for h in driver["hints"]] == ["YES IN THE WINDOWS PROMPT", "PICK STM32 BOOTLOADER", "WINUSB IN THE DRIVER BOX",
+                                               "PRESS INSTALL DRIVER", "ZADIG CLOSES BY ITSELF"]
+    assert c["ask"] == ""
     ck.set_step(c, 5, "now", pct="45%", plug="on")
     ck.fail_running(c)
     assert c["failed"] and c["steps"][5]["state"] == "fail" and c["steps"][5]["retry"]
@@ -388,3 +392,29 @@ def test_clock_parts_for_the_popup():
     assert ck.clock_parts("2026/12/06 23:41:07") == ("23:41:07", "SUN 2026-12-06")
     assert ck.clock_parts("2026/12/05 09:07:42") == ("09:07:42", "SAT 2026-12-05")
     assert ck.clock_parts("garbled") == ("garbled", "")
+
+
+def test_zadig_starts_only_on_windows(tmp_path):
+    import sys
+
+    import pytest
+
+    from tinysa_updater import dfu
+    if sys.platform == "win32":
+        pytest.skip("starts the real Zadig on Windows")
+    with pytest.raises(dfu.DfuError):
+        dfu.Runner(tmp_path / "dfu-util-static.exe").start_zadig(tmp_path / "zadig-2.9.exe")
+    assert issubclass(dfu.ZadigRefused, dfu.DfuError)
+
+
+def test_zadig_process_structure_matches_windows():
+    """SHELLEXECUTEINFOW as the Windows SDK lays it out: 112 bytes on 64-bit Windows."""
+    import ctypes
+
+    from tinysa_updater import winproc
+    names = [f[0] for f in winproc.SHELLEXECUTEINFOW._fields_]
+    assert names == ["cbSize", "fMask", "hwnd", "lpVerb", "lpFile", "lpParameters", "lpDirectory", "nShow", "hInstApp",
+                     "lpIDList", "lpClass", "hkeyClass", "dwHotKey", "hIconOrMonitor", "hProcess"]
+    if ctypes.sizeof(ctypes.c_void_p) == 8:
+        assert ctypes.sizeof(winproc.SHELLEXECUTEINFOW) == 112
+    assert winproc.Process(None).running() is None

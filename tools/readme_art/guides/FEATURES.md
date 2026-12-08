@@ -39,5 +39,5 @@ Firmware older than v1.4-252 cannot update through the SD card. The app then run
 
 ## Under Factory Reset
 
-- **TINYSA UPDATER 1.0.12** opens this project's page on GitHub.
+- **TINYSA UPDATER 1.0.13** opens this project's page on GitHub.
 - **LICENSES** lists every part in the app with its version and license, and shows the full license text of the one picked.

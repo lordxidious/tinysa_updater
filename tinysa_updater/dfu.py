@@ -108,6 +108,10 @@ def ensure_tools(folder: Path, getter, packed: Path | None = None) -> dict[str, 
     return out
 
 
+class ZadigRefused(DfuError):
+    """No in the Windows prompt that Zadig opens."""
+
+
 @dataclass
 class Runner:
     """Runs the tools; replaced in tests."""
@@ -144,12 +148,19 @@ class Runner:
         """In update mode with a driver dfu-util cannot use (another program's driver)."""
         return "OK" in self.pnp_states()
 
-    def start_zadig(self, zadig: Path) -> None:
+    def start_zadig(self, zadig: Path):
         """Zadig asks Windows for administrator rights itself (UAC); it is started through the shell so
-        that prompt can appear. It reads zadig.ini from its own folder."""
+        that prompt can appear, and handed back so the app can see it close. It reads zadig.ini from its own
+        folder. No in the Windows prompt: ZadigRefused."""
         if sys.platform != "win32":
             raise DfuError("The driver can only be installed on Windows.")
-        os.startfile(str(zadig), "open", "", str(zadig.parent))  # noqa: S606
+        from . import winproc
+        try:
+            return winproc.start(zadig)
+        except winproc.Refused as e:
+            raise ZadigRefused("Zadig was not allowed to run.") from e
+        except OSError as e:
+            raise DfuError(f"Zadig did not start ({e}).") from e
 
     def flash(self, image: Path, progress=None) -> tuple[int, str]:
         return self._run([str(self.dfu_util), "-d", DFU_ID, "-a", "0", "-s", "0x08000000:leave", "-D", str(image)],

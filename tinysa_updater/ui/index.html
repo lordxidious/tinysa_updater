@@ -429,7 +429,8 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
       btn = ot.kind === 'backup' ? [['oNo', 'CANCEL'], ['oOther', 'RESTORE'], ['oGo', 'BACKUP', 'pri']]
         : ot.kind === 'restore' ? [['oOther', 'OTHER FILE'], ['oNo', 'CANCEL'], ['oGo', 'RESTORE', 'pri']]
         : [['oNo', 'CANCEL'], ['oGo', GO[ot.kind], 'pri']];
-    } else btn = [['oNo', (ot.done || ot.failed || !s.busy) ? 'CLOSE' : 'CANCEL']];
+    } else if (ot.ask === 'zadig') btn = [['oNo', 'CANCEL'], ['oZadig', 'OPEN ZADIG', 'pri']];
+    else btn = [['oNo', (ot.done || ot.failed || !s.busy) ? 'CLOSE' : 'CANCEL']];
     const key = btn.map(b => b.join(':')).join('|');
     if ($('oButtons').dataset.k !== key) {
       $('oButtons').dataset.k = key;
@@ -480,6 +481,7 @@ tbody tr td:first-child{border-radius:8px 0 0 8px} tbody tr td:last-child{border
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'oGo') call('start');
     else if (b.id === 'oOther') call('restore_target');
+    else if (b.id === 'oZadig') call('zadig_open');
     else call('cancel_one_time');
   });
   $('clkClose').onclick = () => call('clock_close');

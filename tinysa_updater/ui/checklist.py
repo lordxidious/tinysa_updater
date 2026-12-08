@@ -9,7 +9,9 @@ moves), retry (the transfer stopped: the return mark and the percentage where it
 from __future__ import annotations
 
 HINTS_UPDATE_MODE = [["off", "TURN TINYSA OFF"], ["", "HOLD JOG WHEEL IN"], ["on", "TURN ON"]]
-HINTS_DRIVER = [["", "IN ZADIG: STM32 BOOTLOADER, INSTALL DRIVER, YES"]]
+# USB DRIVER: what to do in Zadig, each bullet turning green when the app sees it happen (see controller._driver)
+HINTS_DRIVER = [["", "YES IN THE WINDOWS PROMPT"], ["", "PICK STM32 BOOTLOADER"], ["", "WINUSB IN THE DRIVER BOX"],
+                ["", "PRESS INSTALL DRIVER"], ["", "ZADIG CLOSES BY ITSELF"]]
 
 INSTALL = ["INSTALLED FIRMWARE", "FIRMWARE FILE", "USB DISK MODE", "COPY TO SD CARD", "FILE CHECK", "INSTALL",
            "CONFIRM VERSION"]
@@ -32,7 +34,7 @@ def step(label: str) -> dict:
 def new(kind: str, title: str) -> dict:
     """A checklist waiting for the person to start it (phase confirm)."""
     return {"kind": kind, "title": title, "phase": "confirm", "done": False, "failed": False, "writing": False,
-            "steps": [step(label) for label in STEPS[kind]]}
+            "ask": "", "steps": [step(label) for label in STEPS[kind]]}
 
 
 def find(check: dict, label: str) -> int:

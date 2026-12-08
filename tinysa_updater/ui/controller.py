@@ -76,6 +76,7 @@ class Controller:
         self._dfu_seen = 0.0
         self._tools = None
         self.cancel_flag = threading.Event()
+        self.zadig_go = threading.Event()      # OPEN ZADIG pressed
         self.tools_getter = None            # tests: replaces the downloader for the update tools
         self.dfu_runner = None              # tests: replaces dfu.Runner
         self.failed_ports: set[str] = set()
@@ -383,6 +384,7 @@ class Controller:
     def _job(self, label: str, run) -> bool:
         """Run a checklist job: a failure marks the step that was running."""
         self.cancel_flag.clear()
+        self.zadig_go.clear()
 
         def work(log, progress):
             try:
@@ -474,13 +476,68 @@ class Controller:
         if dfu.found_in_list(listed):
             self._mark(step_driver, "done", extra="INSTALLED")
         else:
-            self._mark(step_driver, "now")
-            # another program's driver: Zadig must list devices that have one, to replace it with WinUSB
-            dfu.write_zadig_ini(folder, list_all=runner.other_driver_present())
-            runner.start_zadig(tools["zadig-2.9.exe"])
-            self._wait_for(lambda: dfu.found_in_list(runner.list_dfu()), WAIT_DRIVER, step_driver, what)
-            self._mark(step_driver, "done", extra="INSTALLED")
+            self._driver(runner, tools, folder, step_driver, what)
         return tools, runner
+
+    def _hint(self, step: int, *which: int) -> None:
+        """Turn these bullets of a step green."""
+        with self.lock:
+            if self.onetime:
+                for i in which:
+                    self.onetime["steps"][step]["hints"][i][0] = "on"
+
+    def _driver(self, runner, tools, folder, step: int, what: str) -> None:
+        """USB DRIVER: nothing opens until OPEN ZADIG is pressed. Then each bullet turns green when the app sees it
+        happen: Zadig started (Yes in the Windows prompt), the driver there (picked, WinUSB, Install Driver: Windows
+        keeps the app from reading Zadig's own window, so those three show together), Zadig closed. The step ends
+        only once Zadig has closed with the driver there."""
+        self._mark(step, "now")
+        with self.lock:
+            if self.onetime:
+                self.onetime["ask"] = "zadig"
+        self.zadig_go.clear()
+        try:
+            self._wait_for(self.zadig_go.is_set, WAIT_DRIVER, step, what)
+        finally:
+            with self.lock:
+                if self.onetime:
+                    self.onetime["ask"] = ""
+        # another program's driver: Zadig must list devices that have one, to replace it with WinUSB
+        dfu.write_zadig_ini(folder, list_all=runner.other_driver_present())
+        try:
+            proc = runner.start_zadig(tools["zadig-2.9.exe"])
+        except dfu.ZadigRefused as e:
+            self._mark(step, "fail")
+            raise jobs.JobError(f"{e} {what}") from e
+        self._hint(step, 0)
+        state = {"driver": False, "open": True}
+
+        def closed_with_driver() -> bool:
+            if not state["driver"] and dfu.found_in_list(runner.list_dfu()):
+                state["driver"] = True
+                self._hint(step, 1, 2, 3)
+            running = proc.running() if proc is not None else None
+            if running is None:             # no handle to watch: the driver alone ends the step
+                return state["driver"]
+            state["open"] = running
+            return not running
+
+        self._wait_for(closed_with_driver, WAIT_DRIVER, step, what)
+        if not state["driver"] and dfu.found_in_list(runner.list_dfu()):
+            state["driver"] = True
+            self._hint(step, 1, 2, 3)
+        if not state["driver"]:
+            self._mark(step, "fail")
+            raise jobs.JobError(f"Zadig closed before the driver was installed. {what}")
+        self._hint(step, 4)
+        self._mark(step, "done", extra="INSTALLED")
+
+    def zadig_open(self) -> None:
+        """OPEN ZADIG on the USB DRIVER step."""
+        with self.lock:
+            asked = bool(self.onetime and self.onetime.get("ask") == "zadig")
+        if asked:
+            self.zadig_go.set()
 
     def _off_on(self, runner, step_off: int, what: str) -> jobs.Session:
         """TURN TINYSA OFF (update mode is gone), TURN TINYSA ON (a serial port is back), then connect."""

@@ -181,12 +181,24 @@ def test_connect_copy_update(browser, world, tmp_path):
     c.stop()
 
 
+class FakeZadig:
+    """Zadig after Yes in the Windows prompt: open for a moment, then it closes itself (exit_on_success)."""
+
+    def __init__(self, open_polls=1):
+        self.open_polls = open_polls
+
+    def running(self):
+        self.open_polls -= 1
+        return self.open_polls >= 0
+
+
 class FakeDfu:
     """The tinySA in update mode, as dfu-util and Windows would show it."""
 
     def __init__(self, world, rel_text):
         self.world, self.rel_text = world, rel_text
         self.polls, self.driver, self.flashed, self.zadig = 0, False, False, 0
+        self.zadig_proc = None
 
     def in_update_mode(self):
         self.polls += 1
@@ -207,6 +219,7 @@ class FakeDfu:
     def start_zadig(self, zadig):
         self.zadig += 1
         self.driver = True
+        return self.zadig_proc or FakeZadig()
 
     def flash(self, image, progress=None):
         assert image.read_bytes() == self.world.fw
@@ -238,6 +251,11 @@ def test_old_firmware_one_time_update(browser, tmp_path, monkeypatch):
     assert page.text_content("#oTitle") == "ONE-TIME UPDATE TO V1.4-345"
     assert page.locator("#oButtons button").all_text_contents() == ["CANCEL", "START"]
     page.click("#oGo")
+    until(page, c, lambda: page.is_visible("#oZadig"), limit=15)
+    assert page.locator("#oButtons button").all_text_contents() == ["CANCEL", "OPEN ZADIG"] and fake.zadig == 0
+    fits(page)
+    shot(page, "32_zadig_asks_first")
+    page.click("#oZadig")
     until(page, c, lambda: "345" in page.text_content("#installed") and not c.busy, limit=20)
     assert fake.zadig == 1 and fake.flashed
     assert page.text_content("#installed") == "v1.4-345"

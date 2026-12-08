@@ -73,14 +73,14 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.12 - How-To")
+    canvas.drawString(0.9 * inch, 0.55 * inch, "tinySA Updater 1.0.13 - How-To")
     canvas.drawRightString(letter[0] - 0.9 * inch, 0.55 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
 story = [
     Paragraph("tinySA Updater", h1),
-    Paragraph("How-To, version 1.0.12. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
+    Paragraph("How-To, version 1.0.13. For the tinySA Ultra and Ultra+ (ZS405, ZS406, ZS407) on Windows.", sub),
 
     Paragraph("1. What It Does", h2),
     P("<b>Update Firmware.</b> Finds the newest tinySA Ultra firmware on the official firmware page, downloads "
@@ -166,12 +166,14 @@ story = [
         "tools (dfu-util and Zadig) are packed inside the app and checked against their fingerprints.",
         "When <b>UPDATE MODE</b> shows its three bullets: turn the tinySA off, hold the jog wheel in and turn it on. "
         "The screen stays black. Keep USB plugged in.",
-        "The first time only, Zadig opens: make sure <b>STM32 BOOTLOADER</b> is picked, press <b>Install Driver</b>, "
-        "then <b>Yes</b> in the Windows box.",
+        "The first time only, USB DRIVER stops with <b>OPEN ZADIG</b>; nothing opens until it is pressed. Then: "
+        "<b>Yes</b> in the Windows prompt, pick <b>STM32 BOOTLOADER</b>, leave <b>WinUSB</b> in the driver box and press "
+        "<b>Install Driver</b>. Zadig closes by itself, and each bullet turns green as the app sees it happen.",
         "The app installs the firmware, waits for the restart and confirms the new version.",
     ]),
     P("Licenses of the packed tools: the licenses folder next to the app (LOCALAPPDATA\\Programs\\tinySA Updater)."),
     shot("8_one_time_waiting.png", "Waiting for the jog wheel step. CANCEL works until the install starts."),
+    shot("32_zadig_asks_first.png", "The first time only: USB DRIVER waits for OPEN ZADIG."),
     shot("7_one_time_done.png", "One-time update finished."),
 
     KeepTogether([Paragraph("5. Back Up And Restore", h2),
@@ -214,7 +216,8 @@ story = [
       "factory reset, SET CLOCK, CALIBRATE TOUCH, PRESETS and ULTRA MODE."),
     P("<b>Linux workspace only:</b> the refresh button beside LATEST FIRMWARE, new in 1.0.9, the shorter "
       "text, simpler popups and even spacing of 1.0.11, and everything new in 1.0.12: BACKUP and RESTORE, the "
-      "checklist boxes, unplug and start over, UPDATE MODE at the top left and the CLOCK SET box."),
+      "checklist boxes, unplug and start over, UPDATE MODE at the top left and the CLOCK SET box, and new in 1.0.13: "
+      "OPEN ZADIG and its checked bullets, and the wait for Zadig to close."),
     P("<b>Ultra ZS405 and Ultra+ ZS406:</b> not tried on a real one yet.")]),
 ]
 

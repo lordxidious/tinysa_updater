@@ -15,12 +15,24 @@ from tinysa_updater.ui import controller as ctl  # noqa: E402
 FLASH = bytes([0xA5]) * 1000 + b"tinySA4_v1.4-300-gabc1234" + bytes([0xA5]) * (262144 - 1025)
 
 
+class FakeZadig:
+    """Zadig after Yes in the Windows prompt: open for a moment, then it closes itself (exit_on_success)."""
+
+    def __init__(self, open_polls=1):
+        self.open_polls = open_polls
+
+    def running(self):
+        self.open_polls -= 1
+        return self.open_polls >= 0
+
+
 class FakeBackupDfu:
     """The tinySA in update mode after reset dfu, as dfu-util and Windows would show it."""
 
     def __init__(self, world, driver=True):
         self.world, self.driver = world, driver
         self.zadig, self.uploads, self.flashed = 0, [], None
+        self.zadig_proc, self.zadig_refuse, self.zadig_no_driver = None, False, False
         self.upload_results = []                  # (rc, size, unplug) for the next uploads; then whole ones
         self.flash_results = []                   # (rc, unplug) for the next flashes; then good ones
         self.config = b""
@@ -42,7 +54,11 @@ class FakeBackupDfu:
 
     def start_zadig(self, zadig):
         self.zadig += 1
-        self.driver = True
+        if self.zadig_refuse:                                   # No in the Windows prompt
+            raise dfu.ZadigRefused("Zadig was not allowed to run.")
+        if not self.zadig_no_driver:
+            self.driver = True
+        return self.zadig_proc or FakeZadig()
 
     def unplug(self, polls=3):
         """The cable comes out: update mode is gone for a few polls, then the tinySA is back in it."""
@@ -285,3 +301,69 @@ def test_sd_copy_unplugged_then_back_starts_over(tmp_path):
     assert all(x["state"] == "done" for x in s.values()), s
     assert s["COPY TO SD CARD"]["pct"] == "100%" and not s["COPY TO SD CARD"]["retry"]
     assert c.state()["installed"] == "v1.4-345" and len(calls) == 2
+
+
+DRIVER_BULLETS = ["YES IN THE WINDOWS PROMPT", "PICK STM32 BOOTLOADER", "WINUSB IN THE DRIVER BOX", "PRESS INSTALL DRIVER",
+                  "ZADIG CLOSES BY ITSELF"]
+
+
+def until(cond, limit=15.0):
+    import time
+    end = time.monotonic() + limit
+    while not cond():
+        assert time.monotonic() < end, "timed out"
+        time.sleep(0.05)
+
+
+def at_driver(setup):
+    """A backup on a PC without the driver, stopped at USB DRIVER waiting for OPEN ZADIG."""
+    w, c, fake = setup
+    fake.driver = False
+    c.backup_target()
+    assert c.start()
+    until(lambda: c.state()["onetime"]["ask"] == "zadig")
+    return w, c, fake
+
+
+def test_zadig_opens_only_when_asked_and_must_close(setup):
+    w, c, fake = at_driver(setup)
+    s = steps(c)
+    assert fake.zadig == 0 and s["USB DRIVER"]["state"] == "now"
+    assert s["USB DRIVER"]["hints"] == [["", t] for t in DRIVER_BULLETS]
+    fake.zadig_proc = FakeZadig(open_polls=10 ** 9)                # nobody has closed Zadig yet
+    c.zadig_open()
+    until(lambda: [h[0] for h in steps(c)["USB DRIVER"]["hints"]] == ["on", "on", "on", "on", ""])
+    assert steps(c)["USB DRIVER"]["state"] == "now" and fake.zadig == 1 and not fake.uploads
+    fake.zadig_proc.open_polls = 0                                  # Zadig closes
+    c.wait(20)
+    s = steps(c)
+    assert all(x["state"] == "done" for x in s.values()), s
+    assert [h[0] for h in s["USB DRIVER"]["hints"]] == ["on"] * 5 and s["USB DRIVER"]["extra"] == "INSTALLED"
+
+
+def test_zadig_cancel_before_it_opens(setup):
+    w, c, fake = at_driver(setup)
+    c.cancel_one_time()
+    c.wait(20)
+    assert fake.zadig == 0 and not fake.uploads
+    assert "CANCELED" in c.state()["status"].upper()
+
+
+def test_zadig_refused_in_the_windows_prompt(setup):
+    w, c, fake = at_driver(setup)
+    fake.zadig_refuse = True
+    c.zadig_open()
+    c.wait(20)
+    assert steps(c)["USB DRIVER"]["state"] == "fail" and not fake.uploads
+    assert "ZADIG WAS NOT ALLOWED TO RUN" in c.state()["status"].upper()
+
+
+def test_zadig_closed_without_the_driver(setup):
+    w, c, fake = at_driver(setup)
+    fake.zadig_no_driver = True
+    c.zadig_open()
+    c.wait(20)
+    s = steps(c)
+    assert s["USB DRIVER"]["state"] == "fail" and not fake.uploads
+    assert [h[0] for h in s["USB DRIVER"]["hints"]] == ["on", "", "", "", ""]
+    assert "ZADIG CLOSED BEFORE THE DRIVER WAS INSTALLED" in c.state()["status"].upper()

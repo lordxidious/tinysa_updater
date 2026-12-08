@@ -391,7 +391,7 @@
   ],
   [
    "status",
-   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 70 automated tests",
+   "Test results: proven on Windows 11 and a real tinySA Ultra+ ZS407, 76 automated tests",
    "docs/TESTING.md"
   ],
   [
@@ -513,7 +513,7 @@
      {
       "icon": "desktop",
       "system": "WINDOWS",
-      "file": "tinySA Updater 1.0.12.exe",
+      "file": "tinySA Updater 1.0.13.exe",
       "note": "One file. Windows 10 or 11, 64-bit."
      }
     ]
@@ -892,7 +892,7 @@
      "Every package is pinned in constraints.txt.",
      "Each step writes a log in dist."
     ],
-    "result": "tinySA Updater 1.0.12.exe"
+    "result": "tinySA Updater 1.0.13.exe"
    }
   ]
  },
@@ -986,8 +986,8 @@
     "cards": [
      {
       "icon": "test",
-      "name": "70 TESTS",
-      "text": "38 unit and 32 end-to-end tests against a simulated tinySA."
+      "name": "76 TESTS",
+      "text": "40 unit and 36 end-to-end tests against a simulated tinySA."
      },
      {
       "icon": "app",
@@ -1047,6 +1047,11 @@
       ],
       [
        "1.0.12 BACKUP, RESTORE, checklist boxes, update mode",
+       "Simulated tinySA",
+       "Not on Windows yet"
+      ],
+      [
+       "1.0.13 OPEN ZADIG, checked Zadig bullets",
        "Simulated tinySA",
        "Not on Windows yet"
       ],
