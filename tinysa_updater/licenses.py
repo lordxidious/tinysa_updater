@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tinysa_updater import APP_NAME, APP_VERSION
 
-COPYRIGHT = "Copyright © 2026 David Fisk and contributors"
+COPYRIGHT = "Copyright © 2026 David Fisk"
 PROJECT_URL = "https://github.com/lordxidious/tinysa_updater"
 
 

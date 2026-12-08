@@ -475,7 +475,7 @@ def test_licenses_window_and_project_link(browser, world, tmp_path):
     rows = page.locator("#licRows tr")
     assert rows.count() >= 12
     assert rows.nth(0).get_attribute("aria-selected") == "true"
-    assert "Copyright © 2026 David Fisk and contributors" in page.text_content("#licText")
+    assert "Copyright © 2026 David Fisk" in page.text_content("#licText")
     assert "GNU GENERAL PUBLIC LICENSE" in page.text_content("#licText")
     fits(page)
     shot(page, "17_licenses")
