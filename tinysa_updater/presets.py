@@ -50,7 +50,7 @@ class Preset:
 
 def parse_freq(text: str) -> int:
     """'100 kHz', '2.4 GHz', '88MHz' or a bare number (MHz) to Hz."""
-    m = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*([kKmMgG]?[hH][zZ])?\s*", str(text))
+    m = re.fullmatch(r"\s*([0-9]{1,12}(?:\.[0-9]{1,9})?)\s*([kKmMgG]?[hH][zZ])?\s*", str(text))
     if not m:
         raise ValueError
     unit = UNITS[(m.group(2) or "MHz").upper()]

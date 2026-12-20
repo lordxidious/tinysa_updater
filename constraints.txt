@@ -6,6 +6,7 @@ cffi==2.1.1 ; sys_platform == 'win32'
 clr-loader==0.3.1 ; sys_platform == 'win32'
 colorama==0.4.6 ; sys_platform == 'win32'
 greenlet==3.5.6
+hypothesis==6.177.1
 iniconfig==2.3.1
 packaging==26.4
 pefile==2024.8.26 ; sys_platform == 'win32'
@@ -14,8 +15,8 @@ pluggy==1.7.0
 proxy-tools==0.1.0
 pycparser==3.12 ; sys_platform == 'win32'
 pygments==2.21.0
-pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.10
+pyinstaller==6.22.3
 pyserial==3.5
 pytest==9.2.0
 pythonnet==3.2.1 ; sys_platform == 'win32'
@@ -23,4 +24,5 @@ pywebview==6.2.1
 pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
 ruff==0.17.6
 setuptools==84.2.1
+sortedcontainers==2.4.0
 typing-extensions==4.16.0

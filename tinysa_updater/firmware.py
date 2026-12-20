@@ -69,6 +69,8 @@ def check_image(data: bytes, name: str = "file") -> str:
     i = data.find(HEADER_MAGIC, 16 * 4)
     if i < 0 or i % 4:
         raise FirmwareError(f"{name} is not a tinySA Ultra firmware file with an SD update header.")
+    if len(data) < i + 76:
+        raise FirmwareError(f"{name} is incomplete (header cut off).")
     _m0, _m1, hv, hs, model, load, size, _flags = struct.unpack_from("<IIHHIIII", data, i)
     version = data[i + 28:i + 76].split(b"\0")[0].decode("ascii", errors="replace")
     if model != MODEL_TINYSA4:

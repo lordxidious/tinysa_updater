@@ -2,5 +2,6 @@
 # The page tests drive Microsoft Edge on Windows (the engine of the app window), so no browser is downloaded.
 -c constraints.txt
 pytest==9.2.0
+hypothesis==6.177.1
 playwright==1.65.3
 ruff==0.17.6

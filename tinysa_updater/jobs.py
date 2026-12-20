@@ -10,6 +10,7 @@ Copy Files: sd_list, then sd_read for each selected file.
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -268,7 +269,10 @@ def list_files(s: Session) -> list[dev.SdFile]:
 
 
 def free_name(folder: Path, name: str) -> Path:
-    """name, or name_1, name_2 ... so an older copy is never overwritten."""
+    """name, or name_1, name_2 ... so an older copy is never overwritten. Only the last part of the name the
+    tinySA sends is used, without characters Windows forbids, so the file always lands in folder."""
+    name = re.sub(r'[\x00-\x1f<>:"|?*]', "_", name.replace("\\", "/").rsplit("/", 1)[-1]).strip(" .")
+    name = name or "file"
     p = folder / name
     stem, suffix = os.path.splitext(name)
     n = 1

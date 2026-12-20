@@ -46,7 +46,7 @@ class Link:
             chunk = self.stream.read(n - len(buf))
             if chunk:
                 buf += chunk
-            elif time.monotonic() > deadline:
+            if len(buf) < n and time.monotonic() > deadline:
                 raise LinkError(f"no reply from the tinySA ({len(buf)} of {n} bytes)")
         return bytes(buf)
 
@@ -57,7 +57,7 @@ class Link:
             chunk = self.stream.read(1)
             if chunk:
                 buf += chunk
-            elif time.monotonic() > deadline:
+            if not buf.endswith(marker) and time.monotonic() > deadline:
                 raise LinkError("no reply from the tinySA")
         return bytes(buf)
 
@@ -110,7 +110,7 @@ class Link:
                     text = buf[: -len(PROMPT)].decode("ascii", errors="replace")
                     lines = [ln for ln in text.split("\r\n") if ln and ln != UI_ON_NOTICE]
                     raise LinkError(" / ".join(lines) or "the tinySA refused the command")
-            elif time.monotonic() > deadline:
+            if time.monotonic() > deadline:
                 raise LinkError("no reply from the tinySA")
 
     def command_binary(self, line: str, expected_size: int, progress=None,
